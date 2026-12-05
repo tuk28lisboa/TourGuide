@@ -1,0 +1,711 @@
+package com.example.tourguide
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Application
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.media.AudioAttributes
+import android.media.MediaMetadataRetriever
+import android.media.MediaPlayer
+import android.os.Bundle
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+data class NowPlaying(val title: String, val artist: String, val year: String, val cover: Bitmap?)
+
+data class TourState(
+    val loaded: Boolean = false,
+    val hasContent: Boolean = false,
+    val locationAllowed: Boolean = true,
+    /** False when Location is switched off in the tablet's quick settings. */
+    val locationOn: Boolean = true,
+    val monument: Monument? = null,
+    /** True once the first location has arrived, so we can tell "searching" from "between stops". */
+    val hasFix: Boolean = false,
+    val nowPlaying: NowPlaying? = null,
+    /** Which screen is open: the normal GPS-driven one, or one opened with the faint corner buttons. */
+    val screen: Screen = Screen.Main,
+    /** Every monument, alphabetically, for the list screen. */
+    val monuments: List<Monument> = emptyList(),
+    /** Whether any song is on file (the music player button is hidden otherwise). */
+    val hasSongs: Boolean = false,
+    /** The current song (music player or location song) is paused by hand. */
+    val paused: Boolean = false
+)
+
+sealed interface Screen {
+    /** The normal screen: the monument for the tablet's location (or the review request), plus its song. */
+    data object Main : Screen
+    /** "Did you enjoy the tour?" with the QR code, opened by hand (the location's song is stopped meanwhile). */
+    data object EndOfTour : Screen
+    /** All monuments, alphabetically. */
+    data object MonumentList : Screen
+    /** One monument picked from the list, shown regardless of location. */
+    data class MonumentDetail(val monument: Monument) : Screen
+    /** All songs in shuffle, with the "What are we listening to?" card almost full screen. */
+    data object Player : Screen
+    /** A video ad, playing with sound in a bordered window; started by its timer. */
+    data class Ad(val ad: VideoAd) : Screen
+}
+
+class TourViewModel(app: Application) : AndroidViewModel(app) {
+
+    private val _state = MutableStateFlow(TourState())
+    val state: StateFlow<TourState> = _state
+
+    private var content = Content.EMPTY
+    private var lastLocation: Location? = null
+    private var lastGpsAt = 0L
+    private var locating = false
+
+    // Audio zones the tourist is currently inside. A zone only triggers again after leaving it.
+    private val insideZones = mutableSetOf<String>()
+    // Monument circles the tablet is currently inside.
+    private val insideMonuments = mutableSetOf<String>()
+    // Video ads: each has a counter (when it last ran, or when the app started) that decides when it is due.
+    private val adClock = mutableMapOf<String, Long>() // ad id -> SystemClock.elapsedRealtime() when its counter restarted
+    private var foreground = false
+    private var adStarting = false
+    // A location song that was faded out for an ad and is waiting to be faded back in afterwards.
+    private var songHeld = false
+    private var fadeJob: Job? = null
+    private var player: MediaPlayer? = null
+    private var playJob: Job? = null
+    // Id of the audio trigger whose track is playing (or about to), so it can be stopped on leaving its circle.
+    private var playingId: String? = null
+    private var playingIndex = 0 // which track of that spot is playing
+
+    // Music player screen: all songs in shuffle. While it is open the location-based audio is paused.
+    private var shuffleActive = false
+    private val shuffleQueue = ArrayDeque<AudioTrack>()
+    private var lastShuffled: AudioTrack? = null
+    private var shuffleFailures = 0
+
+    init {
+        // Checks once a second whether a video ad is due and allowed to play (no GPS needed).
+        viewModelScope.launch {
+            while (true) {
+                delay(1000)
+                checkAds()
+            }
+        }
+    }
+
+    private val locationListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            onLocation(location)
+        }
+
+        @Deprecated("Deprecated in Java")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
+        }
+
+        override fun onProviderEnabled(provider: String) {
+            refreshLocationOn()
+        }
+
+        override fun onProviderDisabled(provider: String) {
+            refreshLocationOn()
+        }
+    }
+
+    // ---------------------------------------------------------------- content
+
+    fun reloadContent() {
+        val ctx = getApplication<Application>()
+        viewModelScope.launch {
+            val (imported, loaded) = withContext(Dispatchers.IO) {
+                val imported = ContentRepository.importIfNew(ctx)
+                imported to ContentRepository.load(ctx)
+            }
+            if (imported) {
+                shuffleActive = false
+                stopPlayback()
+                insideZones.clear()
+                insideMonuments.clear()
+                adClock.clear()
+                songHeld = false
+                _state.update { it.copy(nowPlaying = null, monument = null, screen = Screen.Main) }
+            }
+            content = loaded
+            insideZones.retainAll(loaded.audioTriggers.map { it.id }.toSet())
+            insideMonuments.retainAll(loaded.monuments.map { it.id }.toSet())
+            val now = SystemClock.elapsedRealtime()
+            adClock.keys.retainAll(loaded.videoAds.map { it.id }.toSet())
+            loaded.videoAds.forEach { adClock.getOrPut(it.id) { now } } // counters start when the content is loaded
+            val collator = java.text.Collator.getInstance()
+            _state.update {
+                it.copy(
+                    loaded = true,
+                    hasContent = loaded.monuments.isNotEmpty(),
+                    monuments = loaded.monuments.sortedWith { a, b -> collator.compare(a.name, b.name) },
+                    hasSongs = loaded.audioTriggers.isNotEmpty()
+                )
+            }
+            lastLocation?.let { evaluate(it) }
+        }
+    }
+
+    // --------------------------------------------------------------- location
+
+    @SuppressLint("MissingPermission")
+    fun startLocation() {
+        val ctx = getApplication<Application>()
+        val granted = ContextCompat.checkSelfPermission(
+            ctx, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        _state.update { it.copy(locationAllowed = granted) }
+        if (!granted || locating) return
+
+        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        refreshLocationOn()
+        try {
+            val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+                .filter { lm.allProviders.contains(it) }
+            for (provider in providers) {
+                lm.requestLocationUpdates(provider, 2000L, 0f, locationListener, Looper.getMainLooper())
+            }
+            locating = true
+            // Without internet the first GPS fix can take minutes, so start from a recent cached
+            // position if there is one (older than a few minutes is ignored: it could be miles away).
+            for (provider in providers) {
+                val cached = lm.getLastKnownLocation(provider) ?: continue
+                val ageMs = (SystemClock.elapsedRealtimeNanos() - cached.elapsedRealtimeNanos) / 1_000_000
+                if (ageMs <= LAST_KNOWN_MAX_AGE_MS) onLocation(cached, fromCache = true)
+            }
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Location permission missing", e)
+            _state.update { it.copy(locationAllowed = false) }
+        }
+    }
+
+    /** Whether Location is switched on in the system settings (not the same as the app's permission). */
+    private fun refreshLocationOn() {
+        val lm = getApplication<Application>().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val on = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            lm.isLocationEnabled
+        } else {
+            lm.isProviderEnabled(LocationManager.GPS_PROVIDER) || lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        }
+        _state.update { it.copy(locationOn = on) }
+    }
+
+    fun setLocationDenied() {
+        _state.update { it.copy(locationAllowed = false) }
+    }
+
+    fun stopLocation() {
+        if (!locating) return
+        val lm = getApplication<Application>().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        lm.removeUpdates(locationListener)
+        locating = false
+    }
+
+    private fun onLocation(loc: Location, fromCache: Boolean = false) {
+        if (loc.provider == LocationManager.GPS_PROVIDER) {
+            if (!fromCache) lastGpsAt = SystemClock.elapsedRealtime()
+        } else if (SystemClock.elapsedRealtime() - lastGpsAt < GPS_PREFERRED_MS) {
+            // A recent GPS fix is better than a coarse network fix.
+            return
+        }
+        lastLocation = loc
+        evaluate(loc)
+    }
+
+    private fun evaluate(loc: Location) {
+        updateMonument(loc)
+        updateAudio(loc)
+    }
+
+    /** Metres outside a monument's area (0 or less = inside). */
+    private fun outside(loc: Location, m: Monument, d: Float) =
+        outsideDistance(loc.latitude, loc.longitude, m.latitude, m.longitude, m.radiusMeters, m.area, d)
+
+    private fun outside(loc: Location, t: AudioTrigger, d: Float) =
+        outsideDistance(loc.latitude, loc.longitude, t.latitude, t.longitude, t.radiusMeters, t.area, d)
+
+    private fun distance(loc: Location, lat: Double, lon: Double): Float {
+        val out = FloatArray(1)
+        Location.distanceBetween(loc.latitude, loc.longitude, lat, lon, out)
+        return out[0]
+    }
+
+    // ------------------------------------------------------------- monuments
+
+    private fun updateMonument(loc: Location) {
+        val entered = mutableListOf<Pair<Monument, Float>>() // monuments whose circle we just walked into
+        val inside = mutableListOf<Pair<Monument, Float>>()  // every monument whose circle we are in
+        for (m in content.monuments) {
+            val d = distance(loc, m.latitude, m.longitude)
+            if (m.id in insideMonuments) {
+                // Leaving needs a little extra distance so GPS jitter at the edge doesn't flicker.
+                if (outside(loc, m, d) > EXIT_MARGIN_M) insideMonuments.remove(m.id) else inside.add(m to d)
+            } else if (outside(loc, m, d) <= 0f) {
+                insideMonuments.add(m.id)
+                entered.add(m to d)
+                inside.add(m to d)
+            }
+        }
+        val currentId = _state.value.monument?.id
+        val chosen: Monument? = when {
+            // Walking into a circle shows that monument (the nearest one if we entered several at once).
+            entered.isNotEmpty() -> entered.minBy { it.second }.first
+            // Overlapping circles: keep what's on screen while we're still inside its circle.
+            inside.any { it.first.id == currentId } -> inside.first { it.first.id == currentId }.first
+            inside.isNotEmpty() -> inside.minBy { it.second }.first
+            // Outside every circle: no monument.
+            else -> null
+        }
+        _state.update { it.copy(hasFix = true, monument = chosen) }
+    }
+
+    // ----------------------------------------------------------------- audio
+
+    private fun updateAudio(loc: Location) {
+        // The music player owns the speaker, and the hand-opened review screen is silent; location audio resumes when they close.
+        val screen = _state.value.screen
+        if (shuffleActive || screen is Screen.EndOfTour || screen is Screen.Ad) return
+        var toPlay: AudioTrigger? = null
+        var bestDistance = Float.MAX_VALUE
+        for (t in content.audioTriggers) {
+            val d = distance(loc, t.latitude, t.longitude)
+            if (t.id in insideZones) {
+                if (outside(loc, t, d) > EXIT_MARGIN_M) insideZones.remove(t.id)
+            } else if (outside(loc, t, d) <= 0f) {
+                insideZones.add(t.id)
+                if (d < bestDistance) {
+                    bestDistance = d
+                    toPlay = t
+                }
+            }
+        }
+        if (toPlay != null) {
+            play(toPlay) // entering a circle starts its song (replacing any other)
+        } else {
+            // The song starts fading out the moment the tablet leaves its area. It stays "visited" (so it
+            // won't restart) until the tablet is more than EXIT_MARGIN_M beyond the radius; only
+            // after that does entering the circle again start it.
+            val id = playingId
+            if (id != null) {
+                val t = content.audioTriggers.firstOrNull { it.id == id }
+                if (t == null || outside(loc, t, distance(loc, t.latitude, t.longitude)) > 0f) fadeOutAndStop()
+            }
+        }
+    }
+
+    // --------------------------------------------------------------- screens
+
+    /** Opens a screen chosen with one of the faint corner buttons (or a monument picked from the list). */
+    fun openScreen(screen: Screen) {
+        if (screen is Screen.EndOfTour) {
+            stopPlayback() // the review screen is silent and shows no song card
+            _state.update { it.copy(screen = screen) }
+            return
+        }
+        if (screen is Screen.Player) {
+            if (shufflePool().isEmpty()) return
+            stopPlayback() // the song for the current location stops while the music player is open
+            _state.update { it.copy(screen = screen) }
+            startShuffle()
+            return
+        }
+        _state.update { it.copy(screen = screen) }
+    }
+
+    /** Back to the main screen, which shows the monument (and song) for the tablet's location again. */
+    fun closeScreen() {
+        val previous = _state.value.screen
+        _state.update { it.copy(screen = Screen.Main) }
+        if (previous is Screen.Player) {
+            shuffleActive = false
+            stopPlayback()
+        }
+        if (previous is Screen.Ad) {
+            // The ad's counter restarts when it ends. The tablet may have moved during the ad, so first
+            // stop or switch the location song as usual, then fade back in whatever song is still due.
+            adClock[previous.ad.id] = SystemClock.elapsedRealtime()
+            lastLocation?.let { updateAudio(it) }
+            endSongHold()
+        } else if (previous is Screen.Player || previous is Screen.EndOfTour) {
+            resumeLocationAudio()
+        }
+    }
+
+    // ------------------------------------------------------------- video ads
+
+    fun setForeground(value: Boolean) {
+        foreground = value
+    }
+
+    /**
+     * An ad is due once its interval has passed since it last ran (or since the app started), wherever
+     * the tablet is. It only starts when no monument is on screen and no other screen is open (monument
+     * list, review screen, music player); until then it keeps waiting, and its counter restarts when
+     * it has played.
+     */
+    private fun checkAds() {
+        val s = _state.value
+        if (!foreground || adStarting || !s.loaded || !s.hasContent) return
+        if (s.screen !is Screen.Main || s.monument != null) return
+        val now = SystemClock.elapsedRealtime()
+        val due = content.videoAds
+            .filter { now - adClock.getOrPut(it.id) { now } >= it.everyMinutes * 60_000L }
+            .minByOrNull { adClock.getValue(it.id) } // the one that has waited longest
+            ?: return
+        startAd(due)
+    }
+
+    private fun startAd(ad: VideoAd) {
+        adStarting = true
+        viewModelScope.launch {
+            try {
+                val p = player
+                val held = p != null && playingId != null
+                if (held && p != null) {
+                    songHeld = true
+                    fadeOutSong(p)
+                }
+                if (_state.value.screen is Screen.Main) {
+                    _state.update { it.copy(screen = Screen.Ad(ad)) }
+                } else if (held) {
+                    endSongHold() // a screen was opened during the fade: give the song back
+                }
+            } finally {
+                adStarting = false
+            }
+        }
+    }
+
+    /** Fades the playing song out over about a second, then pauses it where it is. */
+    private suspend fun fadeOutSong(p: MediaPlayer) {
+        val playing = try { p.isPlaying } catch (_: Exception) { false }
+        if (playing) {
+            for (i in FADE_STEPS - 1 downTo 0) {
+                val v = i / FADE_STEPS.toFloat()
+                try { p.setVolume(v, v) } catch (_: Exception) { return }
+                delay(FADE_STEP_MS)
+            }
+        }
+        try { p.pause() } catch (_: Exception) { }
+    }
+
+    /** After an ad: the held song continues from where it was, fading back in. */
+    private fun endSongHold() {
+        if (!songHeld) return
+        songHeld = false
+        val p = player ?: return
+        if (playingId == null || playJob?.isActive == true) return // stopped, or a new song is being set up
+        if (_state.value.paused) return // the user paused it: it stays paused until they resume
+        fadeJob?.cancel()
+        fadeJob = viewModelScope.launch {
+            try {
+                p.setVolume(0f, 0f)
+                p.start()
+            } catch (_: Exception) {
+                return@launch
+            }
+            for (i in 1..FADE_STEPS) {
+                val v = i / FADE_STEPS.toFloat()
+                try { p.setVolume(v, v) } catch (_: Exception) { return@launch }
+                delay(FADE_STEP_MS)
+            }
+        }
+    }
+
+    /** Music player: pause or resume the current song. */
+    fun togglePause() {
+        if (!shuffleActive && playingId == null) return
+        val p = player ?: return
+        val pausing = !_state.value.paused
+        try {
+            if (pausing) p.pause() else p.start()
+        } catch (_: IllegalStateException) {
+            return // not ready yet
+        }
+        _state.update { it.copy(paused = pausing) }
+    }
+
+    /** Music player: jump to the next song of the shuffle. */
+    fun skip() {
+        if (!shuffleActive) {
+            // A song from the tablet's location: jump to the next track of the spot, or end it after the last.
+            val t = content.audioTriggers.firstOrNull { it.id == playingId } ?: return
+            if (playingIndex + 1 < t.tracks.size) playTrack(t, playingIndex + 1) else fadeOutAndStop()
+            return
+        }
+        _state.update { it.copy(paused = false) }
+        stopPlayer() // so the old player's completion callback can't advance a second time
+        playNextShuffled()
+    }
+
+    /** After the music player: start the song of the circle the tablet is in now, if any, from its first track. */
+    private fun resumeLocationAudio() {
+        insideZones.clear()
+        val loc = lastLocation ?: return
+        var best: AudioTrigger? = null
+        var bestDistance = Float.MAX_VALUE
+        for (t in content.audioTriggers) {
+            val d = distance(loc, t.latitude, t.longitude)
+            if (outside(loc, t, d) <= 0f) {
+                insideZones.add(t.id)
+                if (d < bestDistance) {
+                    bestDistance = d
+                    best = t
+                }
+            }
+        }
+        best?.let { play(it) }
+    }
+
+    // --------------------------------------------------------------- shuffle
+
+    private fun shufflePool(): List<AudioTrack> = content.audioTriggers.flatMap { it.tracks }
+
+    private fun startShuffle() {
+        shuffleActive = true
+        shuffleQueue.clear()
+        shuffleFailures = 0
+        playNextShuffled()
+    }
+
+    /** Plays the next song of the shuffled queue; when the queue runs out it is reshuffled. */
+    private fun playNextShuffled() {
+        if (!shuffleActive) return
+        val pool = shufflePool()
+        if (pool.isEmpty() || shuffleFailures >= pool.size) { // nothing playable
+            stopPlayback()
+            return
+        }
+        if (shuffleQueue.isEmpty()) {
+            var order = pool.shuffled()
+            val last = lastShuffled
+            // Don't start a new round with the song that just played.
+            if (last != null && order.size > 1 && order.first() == last) order = order.drop(1) + order.first()
+            shuffleQueue.addAll(order)
+        }
+        val track = shuffleQueue.removeFirst()
+        lastShuffled = track
+        playJob?.cancel()
+        playingId = null
+        playJob = viewModelScope.launch {
+            val meta = withContext(Dispatchers.IO) { readMeta(track) }
+            if (!shuffleActive) return@launch
+            stopPlayer()
+            val mp = MediaPlayer()
+            try {
+                mp.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                mp.setDataSource(track.file.absolutePath)
+                mp.setOnPreparedListener {
+                    shuffleFailures = 0
+                    it.start()
+                }
+                mp.setOnCompletionListener { p -> shuffleEnded(p) }
+                mp.setOnErrorListener { p, what, extra ->
+                    Log.w(TAG, "MediaPlayer error $what/$extra")
+                    shuffleFailures++
+                    shuffleEnded(p) // skip a file that can't be played
+                    true
+                }
+                player = mp
+                _state.update { it.copy(nowPlaying = meta) }
+                mp.prepareAsync()
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not play ${track.file}", e)
+                mp.release()
+                player = null
+                shuffleFailures++
+                playNextShuffled()
+            }
+        }
+    }
+
+    private fun shuffleEnded(p: MediaPlayer) {
+        if (p !== player || !shuffleActive) return // stale callback from a replaced player
+        playNextShuffled()
+    }
+
+    private fun stopPlayback() {
+        fadeJob?.cancel()
+        playJob?.cancel()
+        playJob = null
+        stopPlayer()
+        playingId = null
+        _state.update { it.copy(nowPlaying = null, paused = false) }
+    }
+
+    /**
+     * The tablet left the area: the song fades out over about two seconds instead of cutting off.
+     * The player is detached at once (the screen shows no song, and entering another area can start
+     * its own song right away); the old one keeps fading on its own and is released at the end.
+     */
+    private fun fadeOutAndStop() {
+        val p = player
+        fadeJob?.cancel()
+        playJob?.cancel()
+        playJob = null
+        player = null
+        playingId = null
+        _state.update { it.copy(nowPlaying = null, paused = false) }
+        if (p == null) return
+        viewModelScope.launch {
+            try {
+                p.setOnPreparedListener(null)
+                p.setOnCompletionListener(null)
+                p.setOnErrorListener(null)
+                val playing = try { p.isPlaying } catch (_: Exception) { false }
+                if (playing) {
+                    for (i in LEAVE_FADE_STEPS - 1 downTo 0) {
+                        val v = i / LEAVE_FADE_STEPS.toFloat()
+                        p.setVolume(v, v)
+                        delay(FADE_STEP_MS)
+                    }
+                }
+            } catch (_: Exception) {
+            } finally {
+                try { p.stop() } catch (_: Exception) { }
+                try { p.release() } catch (_: Exception) { }
+            }
+        }
+    }
+
+    /** Starts an audio spot from its first track. */
+    private fun play(trigger: AudioTrigger) = playTrack(trigger, 0)
+
+    /** Plays track [index] of the spot; when it ends, the next track follows (see [playNext]). */
+    private fun playTrack(trigger: AudioTrigger, index: Int) {
+        val track = trigger.tracks[index]
+        playJob?.cancel()
+        playingId = trigger.id
+        playingIndex = index
+        _state.update { it.copy(paused = false) }
+        playJob = viewModelScope.launch {
+            val meta = withContext(Dispatchers.IO) { readMeta(track) }
+            stopPlayer()
+            val mp = MediaPlayer()
+            try {
+                mp.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                mp.setDataSource(track.file.absolutePath)
+                mp.setOnPreparedListener { if (!songHeld && !_state.value.paused) it.start() } // a song prepared during an ad waits for it
+                mp.setOnCompletionListener { p -> playNext(p, trigger, index) }
+                mp.setOnErrorListener { p, what, extra ->
+                    Log.w(TAG, "MediaPlayer error $what/$extra")
+                    playNext(p, trigger, index) // skip a file that can't be played
+                    true
+                }
+                player = mp
+                _state.update { it.copy(nowPlaying = meta) }
+                mp.prepareAsync()
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not play ${track.file}", e)
+                mp.release()
+                player = null
+                _state.update { it.copy(nowPlaying = null) }
+                if (index + 1 < trigger.tracks.size) playTrack(trigger, index + 1)
+            }
+        }
+    }
+
+    /** A track ended: continue with the next one of the same spot, or clear the card after the last. */
+    private fun playNext(p: MediaPlayer, trigger: AudioTrigger, index: Int) {
+        if (p !== player || playingId != trigger.id) return // stale callback from a replaced player
+        if (index + 1 < trigger.tracks.size) {
+            playTrack(trigger, index + 1)
+        } else {
+            _state.update { it.copy(nowPlaying = null) }
+        }
+    }
+
+    private fun stopPlayer() {
+        val p = player ?: return
+        player = null
+        try {
+            p.stop()
+        } catch (_: IllegalStateException) {
+        }
+        p.release()
+    }
+
+    private fun readMeta(track: AudioTrack): NowPlaying {
+        val r = MediaMetadataRetriever()
+        return try {
+            r.setDataSource(track.file.absolutePath)
+            val title = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)
+                ?.takeIf { it.isNotBlank() } ?: track.fallbackTitle
+            // Artist tag, falling back to "album artist"; empty when the file has neither.
+            val artist = listOf(
+                r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST),
+                r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST)
+            ).firstOrNull { !it.isNullOrBlank() }?.trim().orEmpty()
+            // Year: the year tag, or the first four digits of a full date tag; empty when neither exists.
+            val year = listOf(
+                r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR),
+                r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE)
+            ).firstNotNullOfOrNull { raw ->
+                raw?.let { Regex("\\d{4}").find(it)?.value }?.takeIf { it != "0000" }
+            }.orEmpty()
+            val cover = r.embeddedPicture?.let { decodeSampled(it, 600) }
+            NowPlaying(title, artist, year, cover)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not read tags of ${track.file}", e)
+            NowPlaying(track.fallbackTitle, "", "", null)
+        } finally {
+            r.release()
+        }
+    }
+
+    private fun decodeSampled(bytes: ByteArray, maxSide: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= maxSide && bounds.outHeight / (sample * 2) >= maxSide) {
+            sample *= 2
+        }
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    }
+
+    override fun onCleared() {
+        playJob?.cancel()
+        stopPlayer()
+        stopLocation()
+    }
+
+    private companion object {
+        const val TAG = "TourViewModel"
+        const val EXIT_MARGIN_M = 15f
+        const val FADE_STEPS = 12
+        const val LEAVE_FADE_STEPS = 20 // leaving an area: 20 x 100 ms = 2 s
+        const val FADE_STEP_MS = 100L
+        const val GPS_PREFERRED_MS = 15_000L
+        const val LAST_KNOWN_MAX_AGE_MS = 5 * 60_000L
+    }
+}
