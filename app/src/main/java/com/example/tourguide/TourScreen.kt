@@ -721,9 +721,9 @@ private fun StatusMessage(text: String) {
 private fun MonumentView(monument: Monument, reserveForCard: Boolean) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > 720.dp) {
+            // A square as tall as the space allows (but never more than 60% of the width); the text takes the rest.
+            val side = minOf(maxHeight, maxWidth * 0.6f)
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                // A square as tall as the space allows (but never more than 60% of the width); the text takes the rest.
-                val side = minOf(maxHeight, maxWidth * 0.6f)
                 PhotoPager(monument.photos, Modifier.size(side))
                 MonumentText(monument, reserveForCard, Modifier.weight(1f).fillMaxHeight())
             }
