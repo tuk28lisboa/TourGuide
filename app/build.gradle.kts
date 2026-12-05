@@ -16,9 +16,31 @@ android {
         versionName = "1.0"
     }
 
+    // One fixed signing key for every build, so each new APK installs as an update over the old one.
+    // The key is NOT in this repository: GitHub Actions supplies it from its secret settings
+    // (KEYSTORE_FILE = path of the decoded key file, KEYSTORE_PASSWORD). Without it, Android's temporary debug key is used.
+    val keystoreFile = System.getenv("KEYSTORE_FILE")
+    val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
+    val fixedKey = if (keystoreFile != null && keystorePassword != null) {
+        signingConfigs.create("tourguide") {
+            storeFile = file(keystoreFile)
+            storePassword = keystorePassword
+            keyAlias = "tourguide"
+            keyPassword = keystorePassword
+        }
+    } else null
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Smaller app: unused code and resources are removed.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = fixedKey ?: signingConfigs.getByName("debug")
+        }
+        debug {
+            // The full-size fallback build; signed with the same key when there is one.
+            if (fixedKey != null) signingConfig = fixedKey
         }
     }
 

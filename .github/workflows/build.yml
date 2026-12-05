@@ -19,16 +19,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - name: Build debug APK
+      - name: Prepare the signing key (from GitHub secrets, if set)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tourguide.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/tourguide.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "No signing key set: using the temporary debug key."
+          fi
+      - name: Build APKs
         # Maven Central sometimes answers "429 Too Many Requests" to shared build machines, so try up to 3 times.
         run: |
           for i in 1 2 3; do
-            gradle assembleDebug --no-daemon && exit 0
+            gradle assembleRelease assembleDebug --no-daemon && exit 0
             echo "Build attempt $i failed; waiting before retrying"
             sleep 60
           done
           exit 1
+      - name: Name the APKs
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/release/app-release.apk out/TourGuide.apk
+          cp app/build/outputs/apk/debug/app-debug.apk out/TourGuide-fallback-full-size.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: TourGuide-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: TourGuide-apk
+          path: out/*.apk
