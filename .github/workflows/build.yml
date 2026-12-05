@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:   # also lets you press "Run workflow" by hand
 
+permissions:
+  contents: write   # lets the build publish a release
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -49,3 +52,11 @@ jobs:
         with:
           name: TourGuide-apk
           path: out/*.apk
+      - name: Publish a release with the APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" out/*.apk \
+            --title "TourGuide $(date -u +'%Y-%m-%d %H:%M') UTC" \
+            --notes "TourGuide.apk is the normal (smaller) app. TourGuide-fallback-full-size.apk is the same app without size reduction, to use if the small one has problems. Built from commit ${GITHUB_SHA::7}."
