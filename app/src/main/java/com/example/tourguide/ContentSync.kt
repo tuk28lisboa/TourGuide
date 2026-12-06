@@ -10,9 +10,9 @@ import java.net.URL
 /**
  * Keeps the tablet's content up to date over the internet.
  *
- * The admin page's "Publish to tablet" button stores the content as separate files on a GitHub
- * release (tag "content"): a small content.json list plus one file per photo, song and video, each
- * named after a fingerprint of its contents. Here the app downloads content.json, fetches only the
+ * The admin page's "Publish to tablet" button stores the content as separate files on the "content"
+ * branch of the GitHub repository: a small content.json list plus one file per photo, song and video,
+ * each named after a fingerprint of its contents. Here the app downloads content.json, fetches only the
  * files it does not have yet, and then switches to the new list. Old files that are no longer used
  * are deleted. Without internet, or if anything fails, the content already on the tablet stays in use.
  */
@@ -22,9 +22,9 @@ object ContentSync {
     // Where the admin page publishes. Change these if the repository is ever renamed.
     private const val OWNER = "tuk28lisboa"
     private const val REPO = "tourguide"
-    private const val TAG_NAME = "content"
+    private const val BRANCH = "content"
 
-    private fun url(name: String) = "https://github.com/$OWNER/$REPO/releases/download/$TAG_NAME/$name"
+    private fun url(path: String) = "https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH/$path"
 
     private fun contentDir(context: Context) = File(context.filesDir, "content")
 
@@ -71,7 +71,8 @@ object ContentSync {
      */
     fun syncIfNeeded(context: Context, onProgress: (Int, Int) -> Unit): Boolean {
         return try {
-            val manifestText = fetchText(url("content.json")) ?: return false // nothing published yet, or offline
+            // The "?t=" query defeats GitHub's 5-minute cache. Null = nothing published yet, or offline.
+            val manifestText = fetchText(url("content.json") + "?t=" + System.currentTimeMillis()) ?: return false
             val root = JSONObject(manifestText) // throws if it is not valid
             val dir = contentDir(context)
             val localJson = File(dir, "content.json")
@@ -84,7 +85,7 @@ object ContentSync {
             var done = 0
             onProgress(0, missing.size)
             for (path in missing) {
-                download(url(path.substringAfterLast('/')), File(dir, path))
+                download(url(path), File(dir, path))
                 done++
                 onProgress(done, missing.size)
             }

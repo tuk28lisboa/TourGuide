@@ -2,6 +2,7 @@ name: Build APK
 
 on:
   push:
+    branches: [main]   # not the "content" branch, which the admin page rewrites
   workflow_dispatch:   # also lets you press "Run workflow" by hand
 
 permissions:

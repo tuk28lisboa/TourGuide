@@ -40,14 +40,15 @@ function download(blob, filename) {
 }
 
 // ------------------------------------------------------- publishing settings
-// Items published earlier live on GitHub (a release tagged "content") and are shown from there,
+// Items published earlier live on GitHub (the "content" branch of the repository) and are shown from there,
 // so a phone never has to download 500 MB just to change a caption.
 const store = {
   get(k, d) { try { return localStorage.getItem('tg-' + k) || d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('tg-' + k, v); } catch (e) { /* private mode */ } }
 };
 const repoName = () => store.get('repo', 'tuk28lisboa/tourguide').trim();
-const remoteUrl = (path) => `https://github.com/${repoName()}/releases/download/content/${String(path).split('/').pop()}`;
+const rawBase = () => `https://raw.githubusercontent.com/${repoName()}/content/`;
+const remoteUrl = (path) => rawBase() + path;
 // What to show for a photo / track / video: the local file, or the published copy.
 const srcOf = (item) => (item.blob ? urlFor(item.blob) : remoteUrl(item.remote));
 const hasMedia = (item) => !!(item.blob || item.remote);
@@ -676,12 +677,13 @@ async function importPack(file) {
 }
 
 // ------------------------------------------------------------- publishing
-// "Publish to tablet" stores the content on a GitHub release tagged "content": content.json plus one
-// file per photo/song/video, named after a fingerprint of the file. Only files GitHub does not have
-// yet are uploaded, so changing a caption or adding one photo from a phone is quick. The tablet
-// app downloads whatever it is missing (see ContentSync.kt).
+// "Publish to tablet" stores the content on a branch called "content" of the GitHub repository:
+// content.json plus one file per photo/song/video, named after a fingerprint of the file. Only files
+// the branch does not have yet are uploaded, so changing a caption or adding one photo from a phone
+// is quick. The branch is rewritten as a single fresh commit every time, so old versions don't pile
+// up. The tablet app downloads whatever it is missing (see ContentSync.kt).
 const API = 'https://api.github.com';
-const UPLOADS = 'https://uploads.github.com';
+const MAX_FILE_MB = 70; // GitHub accepts files up to 100 MB; base64 adds a third
 
 function setStatus(text, busy = true) {
   const b = $('#banner');
@@ -690,11 +692,11 @@ function setStatus(text, busy = true) {
   document.body.classList.toggle('busy', !!text && busy);
 }
 
-async function gh(path, opts = {}, base = API) {
+async function gh(path, opts = {}) {
   const token = store.get('token', '');
   const headers = { Accept: 'application/vnd.github+json', ...(opts.headers || {}) };
   if (token) headers.Authorization = 'Bearer ' + token;
-  const r = await fetch(base + path, { ...opts, headers });
+  const r = await fetch(API + path, { ...opts, headers });
   if (!r.ok && !(opts.okStatuses || []).includes(r.status)) {
     let msg = '';
     try { msg = (await r.json()).message || ''; } catch (e) { /* no body */ }
@@ -704,6 +706,8 @@ async function gh(path, opts = {}, base = API) {
   }
   return r;
 }
+const ghJson = async (path, opts) => (await gh(path, opts)).json();
+const post = (path, body, opts = {}) => ghJson(path, { method: 'POST', body: JSON.stringify(body), ...opts });
 
 async function fingerprint(blob) {
   if (blob._fp) return blob._fp;
@@ -712,42 +716,28 @@ async function fingerprint(blob) {
   return blob._fp;
 }
 
-async function getRelease(create) {
-  const repo = repoName();
-  const r = await gh(`/repos/${repo}/releases/tags/content`, { okStatuses: [404] });
-  if (r.ok) return r.json();
-  if (!create) return null;
-  const c = await gh(`/repos/${repo}/releases`, {
-    method: 'POST',
-    body: JSON.stringify({ tag_name: 'content', name: 'Tour content (used by the tablet)', make_latest: 'false',
-      body: 'Photos, songs, videos and content.json for the tablet app. Managed by the admin page: do not edit by hand.' })
+function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
+    fr.onerror = () => reject(fr.error);
+    fr.readAsDataURL(blob);
   });
-  return c.json();
-}
-
-async function listAssets(release) {
-  const all = [];
-  for (let page = 1; ; page++) {
-    const r = await gh(`/repos/${repoName()}/releases/${release.id}/assets?per_page=100&page=${page}`);
-    const part = await r.json();
-    all.push(...part);
-    if (part.length < 100) return all;
-  }
 }
 
 // Resolves every photo/track/video to a published path (fingerprinted file name) and the blob to upload, if any.
 async function buildPublishPlan() {
-  const uploads = new Map(); // asset name -> blob
+  const uploads = new Map(); // path -> blob
   const put = async (item, ext, type) => {
     if (!item.blob) return item.remote; // already published: keep its path
-    const name = `${await fingerprint(item.blob)}.${ext}`;
-    uploads.set(name, item.blob.type ? item.blob : new Blob([item.blob], { type }));
-    return `media/${name}`;
+    const path = `media/${await fingerprint(item.blob)}.${ext}`;
+    uploads.set(path, item.blob);
+    return path;
   };
   const monuments = [];
   for (const m of state.monuments) {
     const photos = [];
-    for (const p of m.photos) photos.push({ file: await put(p, 'jpg', 'image/jpeg'), caption: (p.caption || '').trim() });
+    for (const p of m.photos) photos.push({ file: await put(p, 'jpg'), caption: (p.caption || '').trim() });
     monuments.push({
       id: m.id, name: m.name.trim(), description: m.description, latitude: m.lat, longitude: m.lng,
       radiusMeters: radiusOf(m), ...(hasArea(m) ? { area: m.area } : {}), photos
@@ -756,7 +746,7 @@ async function buildPublishPlan() {
   const audioTriggers = [];
   for (const a of state.audio) {
     const tracks = [];
-    for (const t of a.tracks) tracks.push({ file: await put(t, 'mp3', 'audio/mpeg'), title: (t.title || t.name || '').replace(/\.[^.]+$/, '') });
+    for (const t of a.tracks) tracks.push({ file: await put(t, 'mp3'), title: (t.title || t.name || '').replace(/\.[^.]+$/, '') });
     audioTriggers.push({
       id: a.id, tracks, latitude: a.lat, longitude: a.lng, radiusMeters: a.radius > 0 ? a.radius : 50,
       ...(hasArea(a) ? { area: a.area } : {})
@@ -764,16 +754,9 @@ async function buildPublishPlan() {
   }
   const videoAds = [];
   for (const v of state.videos) {
-    videoAds.push({ id: v.id, file: await put(v, videoExt(v), videoMime(videoExt(v))), everyMinutes: v.every, name: v.name });
+    videoAds.push({ id: v.id, file: await put(v, videoExt(v)), everyMinutes: v.every, name: v.name });
   }
   return { manifest: { version: 2, monuments, audioTriggers, videoAds }, uploads };
-}
-
-async function uploadAsset(release, name, blob) {
-  const r = await gh(`/repos/${repoName()}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`, {
-    method: 'POST', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob, okStatuses: [422]
-  }, UPLOADS);
-  return r.status; // 422 = a file with that name is already there: fine
 }
 
 let publishing = false;
@@ -787,35 +770,54 @@ async function publish() {
   try {
     setStatus('Preparing…');
     const { manifest, uploads } = await buildPublishPlan();
-    step = 'contacting GitHub (api.github.com)';
-    const release = await getRelease(true);
-    const existing = await listAssets(release);
-    const have = new Map(existing.map((a) => [a.name, a]));
-    const todo = [...uploads].filter(([name, blob]) => !have.has(name) || have.get(name).size !== blob.size);
-    let n = 0;
-    for (const [name, blob] of todo) {
-      setStatus(`Uploading ${++n} of ${todo.length}: ${(blob.size / 1048576).toFixed(1)} MB… keep this page open`);
-      const old = have.get(name);
-      if (old) await gh(`/repos/${repoName()}/releases/assets/${old.id}`, { method: 'DELETE' }); // wrong size: replace
-      step = `uploading a ${(blob.size / 1048576).toFixed(1)} MB file to uploads.github.com`;
-      await uploadAsset(release, name, blob);
+    const tooBig = [...uploads].filter(([, b]) => b.size > MAX_FILE_MB * 1048576);
+    if (tooBig.length) throw new Error(`a file is larger than ${MAX_FILE_MB} MB (${(tooBig[0][1].size / 1048576).toFixed(0)} MB); shrink or shorten it first`);
+    const repo = repoName();
+
+    step = 'looking at what is already published';
+    const ref = await gh(`/repos/${repo}/git/ref/heads/content`, { okStatuses: [404] });
+    const branchExists = ref.ok;
+    const have = new Map(); // path -> blob sha
+    let baseTree = null;
+    if (branchExists) {
+      const head = await ref.json();
+      const commit = await ghJson(`/repos/${repo}/git/commits/${head.object.sha}`);
+      baseTree = commit.tree.sha;
+      const tree = await ghJson(`/repos/${repo}/git/trees/${baseTree}?recursive=1`);
+      for (const e of tree.tree) if (e.type === 'blob') have.set(e.path, { sha: e.sha, size: e.size });
     }
-    // The list goes up last, so the tablet never sees a list that points at missing files.
+
+    const todo = [...uploads].filter(([path, blob]) => !have.has(path) || have.get(path).size !== blob.size);
+    const entries = [];
+    let n = 0;
+    for (const [path, blob] of todo) {
+      step = `uploading file ${++n} of ${todo.length} (${(blob.size / 1048576).toFixed(1)} MB)`;
+      setStatus(`Uploading ${n} of ${todo.length}: ${(blob.size / 1048576).toFixed(1)} MB… keep this page open`);
+      const created = await post(`/repos/${repo}/git/blobs`, { content: await toBase64(blob), encoding: 'base64' });
+      entries.push({ path, mode: '100644', type: 'blob', sha: created.sha });
+    }
+
     step = 'publishing the content list';
     setStatus('Publishing the content list…');
-    const oldList = have.get('content.json');
-    if (oldList) await gh(`/repos/${repoName()}/releases/assets/${oldList.id}`, { method: 'DELETE' });
-    await uploadAsset(release, 'content.json', new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }));
-    // Tidy up files no longer used by anything.
-    const used = new Set(['content.json', ...[...JSON.stringify(manifest).matchAll(/media\/([0-9a-f]+\.\w+)/g)].map((x) => x[1])]);
-    for (const a of existing) if (!used.has(a.name)) await gh(`/repos/${repoName()}/releases/assets/${a.id}`, { method: 'DELETE' });
-    // From now on these items are published: keep only their path, free the memory.
+    const text = JSON.stringify(manifest, null, 2);
+    const listBlob = await post(`/repos/${repo}/git/blobs`, { content: text, encoding: 'utf-8' });
+    entries.push({ path: 'content.json', mode: '100644', type: 'blob', sha: listBlob.sha });
+    // Files nothing uses any more are removed from the branch.
+    const used = new Set([...uploads.keys(), ...[...text.matchAll(/"(media\/[0-9a-f]+\.\w+)"/g)].map((x) => x[1])]);
+    for (const path of have.keys()) if (path !== 'content.json' && !used.has(path)) entries.push({ path, mode: '100644', type: 'blob', sha: null });
+
+    const tree = await post(`/repos/${repo}/git/trees`, { ...(baseTree ? { base_tree: baseTree } : {}), tree: entries });
+    // A fresh commit with no parent every time: the branch never grows a history.
+    const commit = await post(`/repos/${repo}/git/commits`, { message: 'Publish tour content', tree: tree.sha, parents: [] });
+    if (branchExists) await ghJson(`/repos/${repo}/git/refs/heads/content`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha, force: true }) });
+    else await post(`/repos/${repo}/git/refs`, { ref: 'refs/heads/content', sha: commit.sha });
+
     markPublished(manifest);
     setStatus(`Published. The tablet picks it up within about 10 minutes (or when the app is reopened). ${todo.length} file(s) uploaded.`, false);
     setTimeout(() => setStatus(''), 15000);
   } catch (e) {
     setStatus('');
-    alert(`Publishing failed while ${step}: ${e.message}` + '\n\nNothing the tablet uses was changed unless the content list was already replaced; just try again.');
+    alert(`Publishing failed while ${step}: ${e.message}\n\nThe tablet keeps using what it has; just try again.`);
   } finally { publishing = false; }
 }
 
@@ -832,10 +834,9 @@ async function loadPublished() {
   if ((state.monuments.length || state.audio.length || state.videos.length) && !confirm('This replaces everything currently in the admin tool with what is published. Continue?')) return;
   try {
     setStatus('Loading the published content…');
-    const release = await getRelease(false);
-    const list = release && (await listAssets(release)).find((a) => a.name === 'content.json');
-    if (!list) throw new Error('nothing has been published yet');
-    const r = await gh(`/repos/${repoName()}/releases/assets/${list.id}`, { headers: { Accept: 'application/octet-stream' } });
+    const r = await fetch(rawBase() + 'content.json?t=' + Date.now());
+    if (r.status === 404) throw new Error('nothing has been published yet');
+    if (!r.ok) throw new Error('GitHub said ' + r.status);
     const data = JSON.parse(await r.text());
     state.monuments = (data.monuments || []).map((m) => ({
       id: m.id, name: m.name || '', description: m.description || '', lat: m.latitude, lng: m.longitude,
@@ -884,7 +885,7 @@ async function copySetupLink() {
   catch (e) { prompt('Copy this setup link:', link); }
 }
 
-// Checks the two GitHub addresses the publisher talks to, so a failure can be pinned down.
+// Checks that this device can reach GitHub and may write to the repository.
 async function testConnection() {
   const out = [];
   const repo = $('#set-repo').value.trim() || repoName();
@@ -892,15 +893,13 @@ async function testConnection() {
   const token = $('#set-token').value.trim();
   if (token) store.set('token', token);
   try {
-    const r = await gh(`/repos/${repo}`, {}, API);
-    const j = await r.json();
+    const j = await ghJson(`/repos/${repo}`);
     out.push(`1. api.github.com: OK (repository ${j.full_name}${j.permissions && j.permissions.push ? ', you may write to it' : ', but this token may NOT write to it'})`);
   } catch (e) { out.push('1. api.github.com: FAILED - ' + e.message); }
   try {
-    const r = await fetch(`${UPLOADS}/repos/${repo}/releases/0/assets?name=probe.txt`, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + store.get('token', ''), 'Content-Type': 'text/plain' }, body: 'probe' });
-    out.push(`2. uploads.github.com: reachable from this page (answer ${r.status}, as expected for a fake upload)`);
-  } catch (e) { out.push('2. uploads.github.com: BLOCKED for web pages (' + e.message + ')'); }
+    const r = await fetch(`https://raw.githubusercontent.com/${repo}/content/content.json?t=${Date.now()}`);
+    out.push(`2. raw.githubusercontent.com: reachable (${r.status === 404 ? 'nothing published yet' : 'content is published'})`);
+  } catch (e) { out.push('2. raw.githubusercontent.com: BLOCKED (' + e.message + ')'); }
   alert(out.join('\n\n'));
 }
 
