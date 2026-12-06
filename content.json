@@ -1,0 +1,3190 @@
+{
+  "version": 2,
+  "monuments": [
+    {
+      "id": "mmvthkiycqxzh",
+      "name": "Baixa Pombalina",
+      "description": "The area most affected by the 1755 earthquake, and reconstructed by Marquês de Pombal (the Marquis of Pombal) on top of wooden stakes.",
+      "latitude": 38.710578,
+      "longitude": -9.137303,
+      "radiusMeters": 200,
+      "area": [
+        [
+          38.712803,
+          -9.139531
+        ],
+        [
+          38.708921,
+          -9.138093
+        ],
+        [
+          38.708486,
+          -9.137878
+        ],
+        [
+          38.709239,
+          -9.134724
+        ],
+        [
+          38.713439,
+          -9.136291
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/c6019f3c248ebc284d5f.jpg",
+          "caption": "Aerial view"
+        },
+        {
+          "file": "media/91559b60e75a0a91c5a2.jpg",
+          "caption": "Roman galleries found undearneath"
+        }
+      ]
+    },
+    {
+      "id": "mmw2dcumq5ans",
+      "name": "Igreja de Santo António",
+      "description": "Built on the birthplace of Saint Anthony of Pádua, Lisbon's patron saint.",
+      "latitude": 38.709909,
+      "longitude": -9.134086,
+      "radiusMeters": 40,
+      "photos": [
+        {
+          "file": "media/35c2905ba29ad1105a52.jpg",
+          "caption": "Saint Anthony of Pádua (Stephan Kessler, 1650)"
+        },
+        {
+          "file": "media/8aee94461d47820511c6.jpg",
+          "caption": "Saint Anthony's Newlyweds (2019)"
+        }
+      ]
+    },
+    {
+      "id": "mmw2dd7rquf9w",
+      "name": "Catedral de Santa Maria de Lisboa",
+      "description": "Ordered construction by D. Afonso Henriques, immediately after the taking of the city, in 1147.",
+      "latitude": 38.710031,
+      "longitude": -9.132562,
+      "radiusMeters": 70,
+      "area": [
+        [
+          38.710064,
+          -9.133614
+        ],
+        [
+          38.709524,
+          -9.133769
+        ],
+        [
+          38.70983,
+          -9.131269
+        ],
+        [
+          38.710708,
+          -9.131597
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/ef442155c53df0cd90ed.jpg",
+          "caption": "The main stained glass window"
+        },
+        {
+          "file": "media/8c16eebbe2e9602972c6.jpg",
+          "caption": "The Cathedral's main nave"
+        },
+        {
+          "file": "media/189a3823ba31bcc4f6f9.jpg",
+          "caption": "Ruins After The Earthquake (Jacques Philippe Le Bas, 1757)"
+        }
+      ]
+    },
+    {
+      "id": "mmw2de9xq2ux0",
+      "name": "Igreja de Santa Maria Madalena",
+      "description": "According to legend, an innocent prisoner on his way to the gallows stopped here to pray. Miraciously, the statue of Senhor Jesus dos Perdões (Lord Jesus of Forgiveness) freed its arm and pointed at the man, proving his innocence and saving his life.",
+      "latitude": 38.710135,
+      "longitude": -9.134984,
+      "radiusMeters": 20,
+      "photos": [
+        {
+          "file": "media/a01a7edbaaa9ff55b46c.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2dgs2ynwx6",
+      "name": "Miradouro de Santa Lúzia",
+      "description": "Built over the old Moorish outer castle wall.",
+      "latitude": 38.711479,
+      "longitude": -9.130642,
+      "radiusMeters": 30,
+      "photos": [
+        {
+          "file": "media/e1d4c54c5d157013339d.jpg",
+          "caption": "Viewpoint over the castle walls"
+        },
+        {
+          "file": "media/468873baa563d5341528.jpg",
+          "caption": "Tile painting of the taking of the city"
+        }
+      ]
+    },
+    {
+      "id": "mmw2dul15qeur",
+      "name": "Estátua de São Vicente",
+      "description": "Saint Vincent is here seen carrying a ship with two crows, representing the two crows that protected his sea voyage from Sagres to Lisbon.",
+      "latitude": 38.712562,
+      "longitude": -9.130417,
+      "radiusMeters": 50,
+      "photos": [
+        {
+          "file": "media/3c84552c16e2727676c4.jpg",
+          "caption": "Vicente de Zaragoza (Tomás Giner, 1462)"
+        }
+      ]
+    },
+    {
+      "id": "mmw2e09wgvsky",
+      "name": "Elevador da Graça",
+      "description": "Lisbon's newest funicular. \nOriginally working between 1893 and 1909, it reopened in 2024.",
+      "latitude": 38.71574,
+      "longitude": -9.131229,
+      "radiusMeters": 20,
+      "photos": [
+        {
+          "file": "media/42ac250d8c5e7f576401.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/e7c206b2b5b5267a8024.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2e1zsfx1z5",
+      "name": "Porta Do Sol",
+      "description": "We're now exiting what were the old castle walls (Cerca Moura) throgh what was known as Porta do Sol (Sun Gate)",
+      "latitude": 38.711901,
+      "longitude": -9.130347,
+      "radiusMeters": 25,
+      "photos": [
+        {
+          "file": "media/82a5dfd7e4ef2975cb6f.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2r3k62raa5",
+      "name": "Igreja da Graça",
+      "description": "Built for the Order Of Saint Augustine, in the location where D. Afonso Henriques set up camp to siege the castle.",
+      "latitude": 38.716083,
+      "longitude": -9.130572,
+      "radiusMeters": 50,
+      "photos": [
+        {
+          "file": "media/30df7cb9827f02d88cda.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2r4272w4l8",
+      "name": "Convento da Graça",
+      "description": "As did the church, it was mostly destroyed during the earthquake, being rebuilt in a baroque and rococo style.\nWhen religious orders were abolished, it was turned into an army post.",
+      "latitude": 38.71691,
+      "longitude": -9.130261,
+      "radiusMeters": 50,
+      "photos": [
+        {
+          "file": "media/6cbefd0c91e7156448d2.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2r5c4bmwd2",
+      "name": "Miradouro de Nossa Senhora do Monte",
+      "description": "The church and viewpoint were originally called São Gens, in honor of Lisbon's first bishop.",
+      "latitude": 38.718879,
+      "longitude": -9.131656,
+      "radiusMeters": 100,
+      "photos": [
+        {
+          "file": "media/3a50d16c3eb340128599.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/d5f8409b579a5dbe9f47.jpg",
+          "caption": "São Gens' Chair"
+        }
+      ]
+    },
+    {
+      "id": "mmw2rbpmpqybv",
+      "name": "Bairro da Graça",
+      "description": "Graça was a worker-focused neighborhood in the late 19th century, due to the many factories established here, and being served by the Santa Apolónia train station.",
+      "latitude": 38.714955,
+      "longitude": -9.13098,
+      "radiusMeters": 70,
+      "photos": [
+        {
+          "file": "media/1c620a96c10e044d464e.jpg",
+          "caption": "Another worker village"
+        }
+      ]
+    },
+    {
+      "id": "mmw2rdsm5gxvj",
+      "name": "Voz do Operário",
+      "description": "Started out as a worker's rights newspaper (the oldest still in print in the world), it later grew into a co-op and a workers union.",
+      "latitude": 38.715584,
+      "longitude": -9.129075,
+      "radiusMeters": 50,
+      "photos": [
+        {
+          "file": "media/88a7acd88a940c23120f.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2riocbbypx",
+      "name": "Mosteiro de São Vicente de Fora",
+      "description": "The monastery holds one of the largest collections of \"in situ\" tiles in the world (exceeding 100,000 tiles), including 38 panels illustrating the famous La Fontaine's Fables.",
+      "latitude": 38.714579,
+      "longitude": -9.127879,
+      "radiusMeters": 100,
+      "photos": [
+        {
+          "file": "media/039e7f32dbbe17c8b364.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/df287885512be692c38a.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/4c66803071b2e04060fc.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/1161448eefd431e718da.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2rjfg82uo9",
+      "name": "Feira da Ladra",
+      "description": "Lisbon's biggest flea market.\n\"Ladra\" comes from the world \"Ladrão\", meaning thief.",
+      "latitude": 38.715274,
+      "longitude": -9.126356,
+      "radiusMeters": 60,
+      "photos": [
+        {
+          "file": "media/ad473093e7cf12c24966.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/ca1294d72a2348a21ede.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/0b5cea083be1df1064fe.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2rkg5atm9l",
+      "name": "Igreja de Nossa Senhora de Engrácia",
+      "description": "Its construction took from 1682 to 1966, after collapsing during the earthquake. It was then given the statute of National Pantheon.",
+      "latitude": 38.714827,
+      "longitude": -9.124682,
+      "radiusMeters": 100,
+      "photos": [
+        {
+          "file": "media/1577f8627c3ad574ea95.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/f35578b96c82632fe460.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2rz9k2qahp",
+      "name": "Estação de Santa Apolónia",
+      "description": "Portugal's oldest train station, opened in 1865.\nThe first line operated from here to Carregado, a major factory and farm hub, 36km (22mi) away, transporting mostly workers and farmers.",
+      "latitude": 38.714102,
+      "longitude": -9.121807,
+      "radiusMeters": 100,
+      "photos": [
+        {
+          "file": "media/b999ac9db5cf1171e0f7.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/804d5fb8339584819a71.jpg",
+          "caption": "Workers heading to the factories"
+        }
+      ]
+    },
+    {
+      "id": "mmw2s0siwurls",
+      "name": "Antigo Cais de Santa Apolónia",
+      "description": "One of the old passagenger ports of Lisbon, now a cargo port and shipyard.",
+      "latitude": 38.718159,
+      "longitude": -9.115927,
+      "radiusMeters": 200,
+      "photos": [
+        {
+          "file": "media/a83c777d2836df1ae3c1.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2scxu4q96p",
+      "name": "Doca do Jardim do Tabaco",
+      "description": "Opened in 2017, Lisbon´s new cruise ship terminal opened up the city to bigger ships, with better service to passengers and direct connection to the river port and underground rail. ",
+      "latitude": 38.712277,
+      "longitude": -9.123631,
+      "radiusMeters": 150,
+      "photos": [
+        {
+          "file": "media/e201a1564cc9fbdb2865.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw2skftpenvn",
+      "name": "Alfama",
+      "description": "The oldest neighborhood in Lisbon, the one least affected by the 1755 earthquake, and the place where Fado music was born.\n",
+      "latitude": 38.711105,
+      "longitude": -9.127825,
+      "radiusMeters": 150,
+      "photos": [
+        {
+          "file": "media/5102fab525261ad67710.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/6db498ad6ad8f25f4a50.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw3sg698j15i",
+      "name": "Praça D. Pedro IV",
+      "description": "Commonly known as Rossio, which means an wide open space for the community.\nIt was the first public space to feature Portuguese Cobblestone .",
+      "latitude": 38.71374,
+      "longitude": -9.139316,
+      "radiusMeters": 80,
+      "photos": [
+        {
+          "file": "media/ed7477df99beba151832.jpg",
+          "caption": "Rossio at night"
+        },
+        {
+          "file": "media/beeb5e8d5ca499da6e15.jpg",
+          "caption": "Statue of D. Pedro IV being built (1870)"
+        }
+      ]
+    },
+    {
+      "id": "mmw4ar4b2k41t",
+      "name": "Porta do Ferro",
+      "description": "The location of one of the old gates into the outer walls of the castle, called the Iron Gate.",
+      "latitude": 38.710184,
+      "longitude": -9.134601,
+      "radiusMeters": 25,
+      "photos": [
+        {
+          "file": "media/96d30482b3c9214bb5f5.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/69877444dcbfa1edbc53.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmw5jucje0w93",
+      "name": "Villa Sousa",
+      "description": "One of the many worker living complexes that spawned in Graça during the industrial revolution, built either by the companies or wealthy individuals",
+      "latitude": 38.715873,
+      "longitude": -9.130846,
+      "radiusMeters": 20,
+      "photos": [
+        {
+          "file": "media/6e55f0cc8ec44a3951f9.jpg",
+          "caption": "Peeking in"
+        }
+      ]
+    },
+    {
+      "id": "mmw5q294gwdez",
+      "name": "Estação de Comboio do Rossio",
+      "description": "Built in 1890 in a Neo-Manuelino style, it is frequently heralded as one of the most beautiful in the world.\n",
+      "latitude": 38.713549,
+      "longitude": -9.140802,
+      "radiusMeters": 100,
+      "area": [
+        [
+          38.714564,
+          -9.141655
+        ],
+        [
+          38.712287,
+          -9.141312
+        ],
+        [
+          38.712505,
+          -9.140432
+        ],
+        [
+          38.713455,
+          -9.13989
+        ],
+        [
+          38.714933,
+          -9.140722
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/4ead6b53c6452eb39349.jpg",
+          "caption": "Interior"
+        }
+      ]
+    },
+    {
+      "id": "mmw5q9lcfa3zd",
+      "name": "Arco Triunfal da Rua Augusta",
+      "description": "VIRTVTIBVS MAIORVM VT SIT OMNIBVS DOCVMENTO\n\"To the virtues of the Greats, so that they may serve as a lesson to all\"",
+      "latitude": 38.70684,
+      "longitude": -9.136162,
+      "radiusMeters": 150,
+      "photos": []
+    },
+    {
+      "id": "mmwcu564l6nmi",
+      "name": "Relógio Padrão da Hora Legal",
+      "description": "Installed in 1914, this clock informed of the official hour of Portugal.",
+      "latitude": 38.706292,
+      "longitude": -9.143339,
+      "radiusMeters": 50,
+      "photos": [
+        {
+          "file": "media/a2879b1ab32b44310695.jpg",
+          "caption": "1914"
+        },
+        {
+          "file": "media/037729cef65c535a38c8.jpg",
+          "caption": "1939"
+        },
+        {
+          "file": "media/c1d7b03d3ac31bee2fa0.jpg",
+          "caption": "4km (2,5mi)"
+        }
+      ]
+    },
+    {
+      "id": "mmwcuporgskor",
+      "name": "Mercado da Ribeira / Timeout Market",
+      "description": "Originally a fish and vegetable market (which moved to here in 1882), in 2014 it became the first food court in the world totally curated by editorial recommendation.\n\nVisit the stand of Licor Beirão, the most famous liqueur in Portugal.",
+      "latitude": 38.706973,
+      "longitude": -9.145764,
+      "radiusMeters": 65,
+      "area": [
+        [
+          38.706192,
+          -9.14497
+        ],
+        [
+          38.707632,
+          -9.144852
+        ],
+        [
+          38.707825,
+          -9.146612
+        ],
+        [
+          38.706243,
+          -9.146622
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/ebf781f4fc8e964be537.jpg",
+          "caption": "1901"
+        },
+        {
+          "file": "media/7ba2dc5f62562b21d34b.jpg",
+          "caption": "2014"
+        },
+        {
+          "file": "media/ada91db1669723ee9da4.jpg",
+          "caption": "Licor Beirão"
+        }
+      ]
+    },
+    {
+      "id": "mmwcuvxo24veo",
+      "name": "Torre de Belém",
+      "description": "",
+      "latitude": 38.693416,
+      "longitude": -9.211399,
+      "radiusMeters": 400,
+      "area": [
+        [
+          38.694328,
+          -9.208544
+        ],
+        [
+          38.694219,
+          -9.209172
+        ],
+        [
+          38.694487,
+          -9.209257
+        ],
+        [
+          38.693909,
+          -9.216928
+        ],
+        [
+          38.691209,
+          -9.216467
+        ],
+        [
+          38.692346,
+          -9.208024
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/d18414af69e4746e7224.jpg",
+          "caption": "View of the courtyard"
+        },
+        {
+          "file": "media/d5de425fb28ca0db9939.jpg",
+          "caption": "Cannon room"
+        },
+        {
+          "file": "media/7447dae6b6cf1cfa9af6.jpg",
+          "caption": "The Rhino given to D. Manuel I"
+        }
+      ]
+    },
+    {
+      "id": "mmwcvf4g1umr7",
+      "name": "Mosteiro dos Jerónimos",
+      "description": "",
+      "latitude": 38.697245,
+      "longitude": -9.206024,
+      "radiusMeters": 250,
+      "area": [
+        [
+          38.698427,
+          -9.204022
+        ],
+        [
+          38.697468,
+          -9.20826
+        ],
+        [
+          38.696827,
+          -9.20804
+        ],
+        [
+          38.696476,
+          -9.207906
+        ],
+        [
+          38.697252,
+          -9.204998
+        ],
+        [
+          38.69707,
+          -9.204901
+        ],
+        [
+          38.697195,
+          -9.204038
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/d2536c299d89dd73dee9.jpg",
+          "caption": "Aerial View"
+        },
+        {
+          "file": "media/75df2dec60b20f4f56d4.jpg",
+          "caption": "Santa Maria de Belém's cloister"
+        },
+        {
+          "file": "media/d1e97cb592a98cccd147.jpg",
+          "caption": "1878"
+        },
+        {
+          "file": "media/8a190620228df3203746.jpg",
+          "caption": "Luis de Camões' tomb"
+        }
+      ]
+    },
+    {
+      "id": "mmwcw5jxs3f3u",
+      "name": "Padrão dos Descobrimentos",
+      "description": "A monument to those who made the Age Of Discoveries possible.\nOn one side we see D. Afonso V, Vasco da Gama, Pedro Alvares Cabral, Fernão Magalhães, Bartolomeu Dias, and Diogo Cão. On the other we can see Gil Eanes, Luis Vaz de Camões and D. Filipa de Lencastre.",
+      "latitude": 38.693736,
+      "longitude": -9.206697,
+      "radiusMeters": 600,
+      "area": [
+        [
+          38.694864,
+          -9.205524
+        ],
+        [
+          38.693306,
+          -9.20473
+        ],
+        [
+          38.692429,
+          -9.208013
+        ],
+        [
+          38.694345,
+          -9.208522
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/b56985e3c9d989f9ce06.jpg",
+          "caption": "Aerial View"
+        },
+        {
+          "file": "media/00b2c8c6b193d3aeb29d.jpg",
+          "caption": "Left Side"
+        },
+        {
+          "file": "media/13a7e4dad6dccee63a2c.jpg",
+          "caption": "Right Side"
+        }
+      ]
+    },
+    {
+      "id": "mmwcw7nsbud73",
+      "name": "Museu Nacional dos Coches",
+      "description": "",
+      "latitude": 38.697023,
+      "longitude": -9.198502,
+      "radiusMeters": 200,
+      "area": [
+        [
+          38.696324,
+          -9.195975
+        ],
+        [
+          38.697082,
+          -9.19605
+        ],
+        [
+          38.697751,
+          -9.198942
+        ],
+        [
+          38.697576,
+          -9.200031
+        ],
+        [
+          38.697158,
+          -9.199848
+        ],
+        [
+          38.697225,
+          -9.19944
+        ],
+        [
+          38.696045,
+          -9.199226
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/efe89d229720b94ae283.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/17afd062234d8659454a.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/3e3d97d8b82b8fd58112.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmwcwh5qjp2l4",
+      "name": "Palácio de Belém",
+      "description": "Originally built in the 16th century, it was later bought by the king to be used as a Summer home. Since the implementation of the Republic, in 1910, it is the official residence of the President Of The Republic.",
+      "latitude": 38.69737,
+      "longitude": -9.20089,
+      "radiusMeters": 200,
+      "area": [
+        [
+          38.697137,
+          -9.199918
+        ],
+        [
+          38.697802,
+          -9.200031
+        ],
+        [
+          38.697528,
+          -9.201801
+        ],
+        [
+          38.697011,
+          -9.201812
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/66c0d63bb34f23c0c825.jpg",
+          "caption": "View of the Palace"
+        },
+        {
+          "file": "media/4ae6c90bd2c16b88dfd2.jpg",
+          "caption": "1841"
+        }
+      ]
+    },
+    {
+      "id": "mmwcy1fo2pob8",
+      "name": "Centro Cultural de Belém",
+      "description": "Inaugurated in 1992 as the headquarters of Portugal's first presidency of the EU, with the intent of then being used as a cultural, conference, and exhibition center.",
+      "latitude": 38.69535,
+      "longitude": -9.208296,
+      "radiusMeters": 100,
+      "area": [
+        [
+          38.695911,
+          -9.210094
+        ],
+        [
+          38.696505,
+          -9.207315
+        ],
+        [
+          38.694734,
+          -9.206645
+        ],
+        [
+          38.694252,
+          -9.209129
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/5a628ab287258476a5a7.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/3588cac7ff4ddf394dc1.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/09f455d1006359a6fa6a.jpg",
+          "caption": "Aphiteather with 1200 seats"
+        }
+      ]
+    },
+    {
+      "id": "mmx6fnql2h1by",
+      "name": "Adamastor",
+      "description": "Mural of the mythical giant that inhabited Cabo das Tormentas (Cape Of Storms, on the southernmost point of Africa) according to Os Lúsiadas by Luís de Camões. By the Spanish duo PichiAvo.",
+      "latitude": 38.717906,
+      "longitude": -9.119122,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.717878,
+          -9.119951
+        ],
+        [
+          38.718548,
+          -9.118363
+        ],
+        [
+          38.717895,
+          -9.118395
+        ],
+        [
+          38.717301,
+          -9.119779
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/53e818f8aea17909d13d.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmx6h8xcozr9e",
+      "name": "Chafariz D'El Rei",
+      "description": "The oldest public fountain in Lisbon. It dates back to 1220, altough the current structure is much newer. It was fed by the water sheet underneath the castle area, which has since dried out.",
+      "latitude": 38.709787,
+      "longitude": -9.129376,
+      "radiusMeters": 50,
+      "photos": [
+        {
+          "file": "media/4c6bbcca9ffca2cba58b.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/0b2a751c9749a732967a.jpg",
+          "caption": "1909"
+        },
+        {
+          "file": "media/11bdc3327daabc65b8ad.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/d66bb12bf200fa1eedbf.jpg",
+          "caption": "A small palace of the same name sits atop"
+        }
+      ]
+    },
+    {
+      "id": "mmx6hpqauayre",
+      "name": "Casa dos Bicos",
+      "description": "Built in the early 16th century in the Italian Renaissance style, it now houses Museu Arqueológico de Lisboa (arqueological museum) and Fundação José Saramago. \n\nJosé Saramago's most famous works are Blindness, The Gospel Acording To Jesus Christ, and Baltasar And Blimunda.",
+      "latitude": 38.708883,
+      "longitude": -9.132478,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.708602,
+          -9.13319
+        ],
+        [
+          38.709205,
+          -9.133254
+        ],
+        [
+          38.709089,
+          -9.131763
+        ],
+        [
+          38.708637,
+          -9.131704
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/3a4e04a78cca2049e266.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmx6kissmy6xm",
+      "name": "Porta de São João",
+      "description": "",
+      "latitude": 38.709113,
+      "longitude": -9.130878,
+      "radiusMeters": 20,
+      "photos": [
+        {
+          "file": "media/1e20940d1b552c8e2cd1.jpg",
+          "caption": "Roque Gameiro, 1910"
+        },
+        {
+          "file": "media/33ca0bf8c3c2a89afba3.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmx6lgoqmzhj0",
+      "name": "Estacão Ferroviária do Cais do Sodré",
+      "description": "The best way to travel to Cascais",
+      "latitude": 38.706334,
+      "longitude": -9.14438,
+      "radiusMeters": 50,
+      "photos": [
+        {
+          "file": "media/43b087de8f3752ab187f.jpg",
+          "caption": "The train follows the estuary of the Tagus river"
+        }
+      ]
+    },
+    {
+      "id": "mmx6lqfh8olhr",
+      "name": "Merendeira",
+      "description": "Ideal place for a bowl of Caldo Verde and bread with chourizo, late at night after partying in Cais do Sodré or Santos.",
+      "latitude": 38.706799,
+      "longitude": -9.153628,
+      "radiusMeters": 50,
+      "photos": [
+        {
+          "file": "media/84887e26c8cd60268960.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmx6lx32kehmr",
+      "name": "Museu do Oriente",
+      "description": "Museum belonging to the Orient Foundation, dedicated to the cultural exchange between Portugal and Asia, installed in an old codfish warehouse.",
+      "latitude": 38.70299,
+      "longitude": -9.17043,
+      "radiusMeters": 175,
+      "photos": [
+        {
+          "file": "media/cee8a558397382c1346b.jpg",
+          "caption": ""
+        },
+        {
+          "file": "media/fba2073a13f2def410de.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmx6m8a5tsk4d",
+      "name": "Praça dos Restauradores",
+      "description": "",
+      "latitude": 38.71537,
+      "longitude": -9.141177,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.714715,
+          -9.141301
+        ],
+        [
+          38.715184,
+          -9.140174
+        ],
+        [
+          38.71603,
+          -9.141065
+        ],
+        [
+          38.715552,
+          -9.14217
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6ma3lj70y8",
+      "name": "Elevador da Glória",
+      "description": "",
+      "latitude": 38.716128,
+      "longitude": -9.142004,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.716057,
+          -9.14107
+        ],
+        [
+          38.715517,
+          -9.142256
+        ],
+        [
+          38.71627,
+          -9.143114
+        ],
+        [
+          38.71667,
+          -9.141575
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6mb0ertcyb",
+      "name": "Avenida da Liberdade",
+      "description": "",
+      "latitude": 38.720136,
+      "longitude": -9.145456,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.716724,
+          -9.141698
+        ],
+        [
+          38.716368,
+          -9.142878
+        ],
+        [
+          38.723438,
+          -9.149219
+        ],
+        [
+          38.724015,
+          -9.148028
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6mc0nrqfp6",
+      "name": "Praça Marquês de Pombal",
+      "description": "",
+      "latitude": 38.725286,
+      "longitude": -9.149981,
+      "radiusMeters": 100,
+      "photos": []
+    },
+    {
+      "id": "mmx6mcthm7qmc",
+      "name": "Parque Eduardo VII",
+      "description": "",
+      "latitude": 38.72688,
+      "longitude": -9.151981,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.724654,
+          -9.151225
+        ],
+        [
+          38.725558,
+          -9.151225
+        ],
+        [
+          38.725893,
+          -9.150753
+        ],
+        [
+          38.726127,
+          -9.149852
+        ],
+        [
+          38.727499,
+          -9.149036
+        ],
+        [
+          38.73225,
+          -9.15277
+        ],
+        [
+          38.729272,
+          -9.158134
+        ],
+        [
+          38.723784,
+          -9.152856
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6menm6y7p9",
+      "name": "Praça da Alegria",
+      "description": "",
+      "latitude": 38.717894,
+      "longitude": -9.14526,
+      "radiusMeters": 60,
+      "photos": []
+    },
+    {
+      "id": "mmx6mfmvnef34",
+      "name": "Jardim do Principe Real",
+      "description": "",
+      "latitude": 38.716201,
+      "longitude": -9.148733,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.716306,
+          -9.147309
+        ],
+        [
+          38.715326,
+          -9.148511
+        ],
+        [
+          38.715887,
+          -9.149809
+        ],
+        [
+          38.717284,
+          -9.149305
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6mgfabz9k8",
+      "name": "Jardim Botânico",
+      "description": "",
+      "latitude": 38.717515,
+      "longitude": -9.150528,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.717611,
+          -9.149133
+        ],
+        [
+          38.716774,
+          -9.149551
+        ],
+        [
+          38.717393,
+          -9.151901
+        ],
+        [
+          38.71828,
+          -9.151525
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6mh9wtkqcb",
+      "name": "Miradouro de São Pedro de Alcântara",
+      "description": "",
+      "latitude": 38.714768,
+      "longitude": -9.144522,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.715199,
+          -9.145195
+        ],
+        [
+          38.715726,
+          -9.144841
+        ],
+        [
+          38.714203,
+          -9.143651
+        ],
+        [
+          38.713944,
+          -9.144402
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6mk6dqtbha",
+      "name": "Palácio de São Bento",
+      "description": "",
+      "latitude": 38.712489,
+      "longitude": -9.154122,
+      "radiusMeters": 200,
+      "photos": []
+    },
+    {
+      "id": "mmx6mlut7e0k5",
+      "name": "Ascensor da Bica",
+      "description": "",
+      "latitude": 38.708499,
+      "longitude": -9.146483,
+      "radiusMeters": 50,
+      "photos": []
+    },
+    {
+      "id": "mmx6mo4tdsmyq",
+      "name": "Igreja de São Roque",
+      "description": "",
+      "latitude": 38.713541,
+      "longitude": -9.14349,
+      "radiusMeters": 70,
+      "photos": []
+    },
+    {
+      "id": "mmx6mp5ugonoe",
+      "name": "Livraria Bertrand",
+      "description": "",
+      "latitude": 38.710777,
+      "longitude": -9.140949,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.710862,
+          -9.141338
+        ],
+        [
+          38.710563,
+          -9.141253
+        ],
+        [
+          38.710682,
+          -9.140582
+        ],
+        [
+          38.711,
+          -9.140625
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6mph4gbvn2",
+      "name": "Armazéns do Chiado",
+      "description": "",
+      "latitude": 38.710872,
+      "longitude": -9.139584,
+      "radiusMeters": 50,
+      "photos": []
+    },
+    {
+      "id": "mmx6mq3fle8fq",
+      "name": "Ruínas do Convento do Carmo",
+      "description": "",
+      "latitude": 38.711483,
+      "longitude": -9.14089,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.711199,
+          -9.14143
+        ],
+        [
+          38.711526,
+          -9.141526
+        ],
+        [
+          38.711951,
+          -9.140507
+        ],
+        [
+          38.711258,
+          -9.140099
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6mrpfu92j8",
+      "name": "Comando-Geral da Guarda Nacional Republicana",
+      "description": "",
+      "latitude": 38.712056,
+      "longitude": -9.140979,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.712127,
+          -9.141768
+        ],
+        [
+          38.711592,
+          -9.141419
+        ],
+        [
+          38.712018,
+          -9.140266
+        ],
+        [
+          38.712487,
+          -9.140464
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6mwpvpjy1u",
+      "name": "Largo Rafael Bordalo Pinheiro",
+      "description": "The artist Rafael Bordalo Pinheiro (famous for, among other things, the creation of the Zé Povinho figure in 1875) lived and died here, the square later being named after him.",
+      "latitude": 38.711212,
+      "longitude": -9.141651,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.710994,
+          -9.141376
+        ],
+        [
+          38.711525,
+          -9.141537
+        ],
+        [
+          38.711387,
+          -9.14188
+        ],
+        [
+          38.710943,
+          -9.141811
+        ]
+      ],
+      "photos": [
+        {
+          "file": "media/cc85f7151a30573150d8.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "mmx6n9umexies",
+      "name": "A Brasileira",
+      "description": "",
+      "latitude": 38.710746,
+      "longitude": -9.141542,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.710935,
+          -9.141811
+        ],
+        [
+          38.710513,
+          -9.141768
+        ],
+        [
+          38.710533,
+          -9.141242
+        ],
+        [
+          38.711002,
+          -9.141349
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6nakacoxip",
+      "name": "Bairro do Chiado",
+      "description": "",
+      "latitude": 38.710196,
+      "longitude": -9.139622,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.708964,
+          -9.140196
+        ],
+        [
+          38.709374,
+          -9.138372
+        ],
+        [
+          38.711382,
+          -9.139273
+        ],
+        [
+          38.711064,
+          -9.140646
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6nbp77ithf",
+      "name": "Palácio do Chiado",
+      "description": "",
+      "latitude": 38.709044,
+      "longitude": -9.143253,
+      "radiusMeters": 100,
+      "area": [
+        [
+          38.710218,
+          -9.143629
+        ],
+        [
+          38.71021,
+          -9.142631
+        ],
+        [
+          38.7078,
+          -9.1429
+        ],
+        [
+          38.70795,
+          -9.143854
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6nc61gh5tc",
+      "name": "Praça Luís de Camões",
+      "description": "",
+      "latitude": 38.71058,
+      "longitude": -9.14298,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.710219,
+          -9.143479
+        ],
+        [
+          38.710211,
+          -9.142588
+        ],
+        [
+          38.710923,
+          -9.142481
+        ],
+        [
+          38.710965,
+          -9.143372
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6ncwwziuc8",
+      "name": "Bairro Alto",
+      "description": "",
+      "latitude": 38.711724,
+      "longitude": -9.144218,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.710965,
+          -9.143393
+        ],
+        [
+          38.710905,
+          -9.142342
+        ],
+        [
+          38.713031,
+          -9.142728
+        ],
+        [
+          38.712922,
+          -9.143919
+        ],
+        [
+          38.712974,
+          -9.14644
+        ],
+        [
+          38.710655,
+          -9.147277
+        ],
+        [
+          38.710613,
+          -9.143425
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6nf2qlhiyf",
+      "name": "Ascensor da Bica",
+      "description": "",
+      "latitude": 38.710772,
+      "longitude": -9.14585,
+      "radiusMeters": 50,
+      "photos": []
+    },
+    {
+      "id": "mmx6nj0kp421x",
+      "name": "Santos",
+      "description": "",
+      "latitude": 38.707382,
+      "longitude": -9.152754,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.708501,
+          -9.153274
+        ],
+        [
+          38.708166,
+          -9.152427
+        ],
+        [
+          38.706427,
+          -9.152169
+        ],
+        [
+          38.706435,
+          -9.153146
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6nl0p3171d",
+      "name": "Aqueduto das Águas Livres",
+      "description": "",
+      "latitude": 38.717487,
+      "longitude": -9.172681,
+      "radiusMeters": 250,
+      "area": [
+        [
+          38.702969,
+          -9.172511
+        ],
+        [
+          38.710014,
+          -9.171438
+        ],
+        [
+          38.714499,
+          -9.173498
+        ],
+        [
+          38.724539,
+          -9.167404
+        ],
+        [
+          38.731008,
+          -9.16307
+        ],
+        [
+          38.734421,
+          -9.174914
+        ],
+        [
+          38.721237,
+          -9.18221
+        ],
+        [
+          38.70121,
+          -9.176406
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6nx5wderv5",
+      "name": "Docas de Alcântara",
+      "description": "",
+      "latitude": 38.700251,
+      "longitude": -9.176423,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.701168,
+          -9.17647
+        ],
+        [
+          38.702122,
+          -9.174324
+        ],
+        [
+          38.699536,
+          -9.173423
+        ],
+        [
+          38.69859,
+          -9.178691
+        ],
+        [
+          38.699837,
+          -9.179206
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6nz2sh2k5b",
+      "name": "Ponte 25 de Abril",
+      "description": "",
+      "latitude": 38.698755,
+      "longitude": -9.180891,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.698967,
+          -9.178852
+        ],
+        [
+          38.699607,
+          -9.179109
+        ],
+        [
+          38.699084,
+          -9.180767
+        ],
+        [
+          38.698397,
+          -9.183047
+        ],
+        [
+          38.697719,
+          -9.182682
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6o2ye3pxsj",
+      "name": "Cordoaria Nacional",
+      "description": "",
+      "latitude": 38.697302,
+      "longitude": -9.189841,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.697878,
+          -9.187094
+        ],
+        [
+          38.697549,
+          -9.187022
+        ],
+        [
+          38.696651,
+          -9.192561
+        ],
+        [
+          38.697128,
+          -9.192687
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6o66s0qymm",
+      "name": "MAAT",
+      "description": "",
+      "latitude": 38.695776,
+      "longitude": -9.194991,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.695525,
+          -9.192016
+        ],
+        [
+          38.696639,
+          -9.192445
+        ],
+        [
+          38.69613,
+          -9.197912
+        ],
+        [
+          38.69481,
+          -9.19759
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6odpjtiy8c",
+      "name": "Jardim da Praça do Império",
+      "description": "",
+      "latitude": 38.695443,
+      "longitude": -9.205827,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.694964,
+          -9.206723
+        ],
+        [
+          38.694705,
+          -9.20665
+        ],
+        [
+          38.69488,
+          -9.205545
+        ],
+        [
+          38.694763,
+          -9.205459
+        ],
+        [
+          38.694931,
+          -9.204065
+        ],
+        [
+          38.697234,
+          -9.204987
+        ],
+        [
+          38.696622,
+          -9.207358
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6oja1dzmp3",
+      "name": "Museu da Marinha",
+      "description": "",
+      "latitude": 38.696647,
+      "longitude": -9.208128,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.697146,
+          -9.208179
+        ],
+        [
+          38.69694,
+          -9.209172
+        ],
+        [
+          38.696195,
+          -9.20885
+        ],
+        [
+          38.696488,
+          -9.207305
+        ],
+        [
+          38.696635,
+          -9.207348
+        ],
+        [
+          38.69648,
+          -9.207916
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6orhu7bv04",
+      "name": "Antiga Confeitaria dos Pasteis de Belém",
+      "description": "",
+      "latitude": 38.697373,
+      "longitude": -9.202916,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.696982,
+          -9.204043
+        ],
+        [
+          38.697886,
+          -9.204032
+        ],
+        [
+          38.697739,
+          -9.201785
+        ],
+        [
+          38.696885,
+          -9.201806
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6otr05lhs9",
+      "name": "Champalimaud Centre For The Unknown",
+      "description": "",
+      "latitude": 38.694271,
+      "longitude": -9.220534,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.693993,
+          -9.218339
+        ],
+        [
+          38.692398,
+          -9.219434
+        ],
+        [
+          38.694295,
+          -9.223473
+        ],
+        [
+          38.695935,
+          -9.222035
+        ],
+        [
+          38.694734,
+          -9.219391
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6p1ailo8rd",
+      "name": "Museu do Combatente",
+      "description": "",
+      "latitude": 38.693303,
+      "longitude": -9.217704,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.693454,
+          -9.216875
+        ],
+        [
+          38.692617,
+          -9.216725
+        ],
+        [
+          38.693169,
+          -9.218903
+        ],
+        [
+          38.693973,
+          -9.218313
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6p4ipzvo0v",
+      "name": "Jardim Afonso de Albuquerque",
+      "description": "",
+      "latitude": 38.695939,
+      "longitude": -9.200106,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.695174,
+          -9.20076
+        ],
+        [
+          38.695332,
+          -9.199097
+        ],
+        [
+          38.696797,
+          -9.199387
+        ],
+        [
+          38.696455,
+          -9.201179
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6p69o1zhe6",
+      "name": "Jardim Vasco da Gama",
+      "description": "",
+      "latitude": 38.695598,
+      "longitude": -9.202616,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.694805,
+          -9.203957
+        ],
+        [
+          38.695232,
+          -9.200792
+        ],
+        [
+          38.696403,
+          -9.201211
+        ],
+        [
+          38.695951,
+          -9.204504
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6p7erud4q8",
+      "name": "Passeio Fluvial",
+      "description": "",
+      "latitude": 38.697213,
+      "longitude": -9.187045,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.695483,
+          -9.191941
+        ],
+        [
+          38.696638,
+          -9.192445
+        ],
+        [
+          38.697534,
+          -9.187016
+        ],
+        [
+          38.697852,
+          -9.185321
+        ],
+        [
+          38.698396,
+          -9.183047
+        ],
+        [
+          38.697375,
+          -9.1825
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6p9oonj6xt",
+      "name": "Doca da Rocha",
+      "description": "",
+      "latitude": 38.703809,
+      "longitude": -9.162437,
+      "radiusMeters": 250,
+      "area": [
+        [
+          38.704361,
+          -9.168391
+        ],
+        [
+          38.701148,
+          -9.168391
+        ],
+        [
+          38.702955,
+          -9.155388
+        ],
+        [
+          38.706771,
+          -9.157577
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6pgamxig40",
+      "name": "Restaurante O Português Chiado",
+      "description": "",
+      "latitude": 38.708166,
+      "longitude": -9.142003,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.707848,
+          -9.14225
+        ],
+        [
+          38.707863,
+          -9.141757
+        ],
+        [
+          38.708445,
+          -9.141746
+        ],
+        [
+          38.708509,
+          -9.142258
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmx6pgzwahdga",
+      "name": "Restaurante Avillez",
+      "description": "",
+      "latitude": 38.708955,
+      "longitude": -9.141994,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.709465,
+          -9.141781
+        ],
+        [
+          38.709411,
+          -9.142205
+        ],
+        [
+          38.708507,
+          -9.142248
+        ],
+        [
+          38.708438,
+          -9.141741
+        ]
+      ],
+      "photos": []
+    },
+    {
+      "id": "mmxblw388hq1b",
+      "name": "teste github",
+      "description": "",
+      "latitude": 38.716039,
+      "longitude": -9.168118,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.717948,
+          -9.170601
+        ],
+        [
+          38.713128,
+          -9.171331
+        ],
+        [
+          38.713311,
+          -9.164701
+        ],
+        [
+          38.719768,
+          -9.165838
+        ]
+      ],
+      "photos": []
+    }
+  ],
+  "audioTriggers": [
+    {
+      "id": "amw2swm8umpkt",
+      "tracks": [
+        {
+          "file": "media/a1ad9f344b3322a21163.mp3",
+          "title": "tagmp3_tagmp3_YTDown.com_YouTube_Media_Oe1o2rAFtEk_Lisboa-Menina-E-Mo__a_009_128k(1)"
+        },
+        {
+          "file": "media/35ec2b65b000b2de7f86.mp3",
+          "title": "Ó gente da minha terra"
+        }
+      ],
+      "latitude": 38.717965,
+      "longitude": -9.119202,
+      "radiusMeters": 400,
+      "area": [
+        [
+          38.716322,
+          -9.122955
+        ],
+        [
+          38.717928,
+          -9.122558
+        ],
+        [
+          38.721367,
+          -9.118277
+        ],
+        [
+          38.719493,
+          -9.114157
+        ],
+        [
+          38.714715,
+          -9.118062
+        ]
+      ]
+    },
+    {
+      "id": "amw4azckkre07",
+      "tracks": [
+        {
+          "file": "media/ce67b59398dfda9a4977.mp3",
+          "title": "tagmp3_tagmp3_Povo_Que_Lavas_No_Rio_-_Amalia_Rodrigues"
+        },
+        {
+          "file": "media/e88b48ce349cb6b492d5.mp3",
+          "title": "tagmp3_Uma_casa_portuguesa_-_Am__lia_Rodrigues_-_carlosferreira960"
+        }
+      ],
+      "latitude": 38.713014,
+      "longitude": -9.123292,
+      "radiusMeters": 1000,
+      "area": [
+        [
+          38.714909,
+          -9.117837
+        ],
+        [
+          38.716081,
+          -9.12097
+        ],
+        [
+          38.711232,
+          -9.12793
+        ],
+        [
+          38.709834,
+          -9.126431
+        ]
+      ]
+    },
+    {
+      "id": "amw4bn6oh2qef",
+      "tracks": [
+        {
+          "file": "media/e2ab6a9b88317835be8f.mp3",
+          "title": "tagmp3_Tara-Perdida-ft-SnapYT.App"
+        },
+        {
+          "file": "media/1ba8bcd1c06d1234aefb.mp3",
+          "title": "ALA DOS NAMORADOS - Loucos de Lisboa [ Official Music Video]"
+        }
+      ],
+      "latitude": 38.711403,
+      "longitude": -9.137376,
+      "radiusMeters": 270,
+      "area": [
+        [
+          38.71297,
+          -9.139702
+        ],
+        [
+          38.708351,
+          -9.137921
+        ],
+        [
+          38.709131,
+          -9.134907
+        ],
+        [
+          38.71361,
+          -9.136323
+        ],
+        [
+          38.712954,
+          -9.138029
+        ]
+      ]
+    },
+    {
+      "id": "amw4bx3518cjk",
+      "tracks": [
+        {
+          "file": "media/7c765e13dda01618f408.mp3",
+          "title": "Zeca-Afonso-SnapYT.App"
+        },
+        {
+          "file": "media/64913fd125bf8e84b307.mp3",
+          "title": "E Depois Do Adeus-tagged"
+        }
+      ],
+      "latitude": 38.712395,
+      "longitude": -9.140691,
+      "radiusMeters": 200,
+      "area": [
+        [
+          38.710973,
+          -9.142181
+        ],
+        [
+          38.711132,
+          -9.140636
+        ],
+        [
+          38.711374,
+          -9.140121
+        ],
+        [
+          38.712229,
+          -9.139574
+        ],
+        [
+          38.714313,
+          -9.14026
+        ],
+        [
+          38.714346,
+          -9.141376
+        ]
+      ]
+    },
+    {
+      "id": "amw5lps88kft3",
+      "tracks": [
+        {
+          "file": "media/6f3efb0a32408b5d92dc.mp3",
+          "title": "Um Jogo de Emoções - Marcha do Castelo 2025-tagged"
+        }
+      ],
+      "latitude": 38.709618,
+      "longitude": -9.128915,
+      "radiusMeters": 170,
+      "area": [
+        [
+          38.709606,
+          -9.131119
+        ],
+        [
+          38.71114,
+          -9.128131
+        ],
+        [
+          38.709792,
+          -9.126527
+        ],
+        [
+          38.707934,
+          -9.129885
+        ]
+      ]
+    },
+    {
+      "id": "amw5lzf2hicy3",
+      "tracks": [
+        {
+          "file": "media/927122dee1dacf8a1b84.mp3",
+          "title": "Amar pelos Dois-tagged"
+        },
+        {
+          "file": "media/9e5766f3582d16159c4e.mp3",
+          "title": "Lúcia Moniz - O Meu Coração Não Tem Cor Festival da Canção 1996"
+        }
+      ],
+      "latitude": 38.718763,
+      "longitude": -9.131355,
+      "radiusMeters": 300,
+      "area": [
+        [
+          38.717327,
+          -9.130025
+        ],
+        [
+          38.717653,
+          -9.130862
+        ],
+        [
+          38.718013,
+          -9.132847
+        ],
+        [
+          38.719425,
+          -9.133447
+        ],
+        [
+          38.72017,
+          -9.131924
+        ],
+        [
+          38.719989,
+          -9.129027
+        ]
+      ]
+    },
+    {
+      "id": "amw5nb9czqoil",
+      "tracks": [
+        {
+          "file": "media/db3791af1b24ebf6ff93.mp3",
+          "title": "iolanda - Lugar Certo (Acoustic at Panteão Nacional) Portugal EurovisionALBM-tagged"
+        },
+        {
+          "file": "media/9e5766f3582d16159c4e.mp3",
+          "title": "Lúcia Moniz - O Meu Coração Não Tem Cor Festival da Canção 1996"
+        }
+      ],
+      "latitude": 38.715396,
+      "longitude": -9.12436,
+      "radiusMeters": 150
+    },
+    {
+      "id": "amw5pdh340dpd",
+      "tracks": [
+        {
+          "file": "media/09915d465f53fe045f3c.mp3",
+          "title": "Antonio Variacoes - Cancao Do Engate-tagged"
+        },
+        {
+          "file": "media/71941738a47941106d11.mp3",
+          "title": "António Variações - O corpo é que paga [Official Video]"
+        },
+        {
+          "file": "media/3112a25f943189bbc83a.mp3",
+          "title": "Peste _ Sida - Sol da Caparica"
+        }
+      ],
+      "latitude": 38.709019,
+      "longitude": -9.146462,
+      "radiusMeters": 300,
+      "area": [
+        [
+          38.70589,
+          -9.143114
+        ],
+        [
+          38.706894,
+          -9.143286
+        ],
+        [
+          38.707398,
+          -9.143093
+        ],
+        [
+          38.711048,
+          -9.142578
+        ],
+        [
+          38.716155,
+          -9.143586
+        ],
+        [
+          38.711166,
+          -9.151311
+        ],
+        [
+          38.708685,
+          -9.153242
+        ],
+        [
+          38.704919,
+          -9.151483
+        ]
+      ]
+    },
+    {
+      "id": "amw5plr89vvpj",
+      "tracks": [
+        {
+          "file": "media/1499744d747bd48f2706.mp3",
+          "title": "Moonspell - Alma Mater (acústicoorquestra)(1)-tagged"
+        },
+        {
+          "file": "media/a66d67f17a1d4acc92ea.mp3",
+          "title": "The Gift - Fácil de Entender"
+        },
+        {
+          "file": "media/8903846ceed1d1080657.mp3",
+          "title": "The Gift - Primavera"
+        }
+      ],
+      "latitude": 38.728306,
+      "longitude": -9.154333,
+      "radiusMeters": 300,
+      "area": [
+        [
+          38.728926,
+          -9.156525
+        ],
+        [
+          38.728407,
+          -9.157104
+        ],
+        [
+          38.729779,
+          -9.158328
+        ],
+        [
+          38.732322,
+          -9.153156
+        ],
+        [
+          38.727671,
+          -9.148951
+        ],
+        [
+          38.72543,
+          -9.152534
+        ],
+        [
+          38.725605,
+          -9.153736
+        ]
+      ]
+    },
+    {
+      "id": "amw5pua2zctdd",
+      "tracks": [
+        {
+          "file": "media/224fda116bdcf2dd9d97.mp3",
+          "title": "Menina estás à janela-Vitorino.avi"
+        },
+        {
+          "file": "media/64913fd125bf8e84b307.mp3",
+          "title": "E Depois Do Adeus-tagged"
+        }
+      ],
+      "latitude": 38.723814,
+      "longitude": -9.148461,
+      "radiusMeters": 400,
+      "area": [
+        [
+          38.726324,
+          -9.148178
+        ],
+        [
+          38.720952,
+          -9.144337
+        ],
+        [
+          38.719614,
+          -9.147685
+        ],
+        [
+          38.725336,
+          -9.152555
+        ],
+        [
+          38.726842,
+          -9.149551
+        ]
+      ]
+    },
+    {
+      "id": "amw731j8r2h3j",
+      "tracks": [
+        {
+          "file": "media/320062b4aa1658107a0f.mp3",
+          "title": "Manuel Freire - Fala do Velho do Restelo ao astrónauta poema de José Saramago-tagged"
+        },
+        {
+          "file": "media/e8680cb613987f3a58db.mp3",
+          "title": "Alone (Acoustic)"
+        }
+      ],
+      "latitude": 38.708022,
+      "longitude": -9.133415,
+      "radiusMeters": 150,
+      "area": [
+        [
+          38.707934,
+          -9.129961
+        ],
+        [
+          38.709642,
+          -9.131194
+        ],
+        [
+          38.709054,
+          -9.134445
+        ],
+        [
+          38.707691,
+          -9.134177
+        ],
+        [
+          38.70749,
+          -9.135582
+        ],
+        [
+          38.706318,
+          -9.135132
+        ]
+      ]
+    },
+    {
+      "id": "amw73l65p71fq",
+      "tracks": [
+        {
+          "file": "media/1ba8bcd1c06d1234aefb.mp3",
+          "title": "ALA DOS NAMORADOS - Loucos de Lisboa [ Official Music Video]"
+        },
+        {
+          "file": "media/f19fd4772f8339d2c35c.mp3",
+          "title": "A Minha Casinha-tagged"
+        },
+        {
+          "file": "media/4e58f40789ad2e4acb0f.mp3",
+          "title": "Santos e Pecadores - Não Voltarei a Ser Fiel Official Videoclip 1995"
+        }
+      ],
+      "latitude": 38.706024,
+      "longitude": -9.140088,
+      "radiusMeters": 320,
+      "area": [
+        [
+          38.706653,
+          -9.143221
+        ],
+        [
+          38.704082,
+          -9.142642
+        ],
+        [
+          38.70537,
+          -9.136076
+        ],
+        [
+          38.707128,
+          -9.136655
+        ],
+        [
+          38.706888,
+          -9.141848
+        ]
+      ]
+    },
+    {
+      "id": "amw73yky28wb2",
+      "tracks": [
+        {
+          "file": "media/3fcb863459b76889b096.mp3",
+          "title": "Rua do Carmo-tagged"
+        },
+        {
+          "file": "media/34a28804c8dae6b7d24f.mp3",
+          "title": "MOONSPELL Opium - Nuno Markl - 5 Para a Meia Noite"
+        }
+      ],
+      "latitude": 38.709345,
+      "longitude": -9.140476,
+      "radiusMeters": 130,
+      "area": [
+        [
+          38.708938,
+          -9.138286
+        ],
+        [
+          38.710704,
+          -9.138908
+        ],
+        [
+          38.711306,
+          -9.139059
+        ],
+        [
+          38.711006,
+          -9.142524
+        ],
+        [
+          38.70775,
+          -9.142975
+        ],
+        [
+          38.707817,
+          -9.141773
+        ],
+        [
+          38.707893,
+          -9.13981
+        ]
+      ]
+    },
+    {
+      "id": "amw74rpyfppaq",
+      "tracks": [
+        {
+          "file": "media/9043f84feda47a5b5979.mp3",
+          "title": "Cheira a Lisboa-tagged"
+        },
+        {
+          "file": "media/29461cd22f4784a5ade2.mp3",
+          "title": "Amalia Rodrigues - Nem As Paredes Confesso"
+        },
+        {
+          "file": "media/4e58f40789ad2e4acb0f.mp3",
+          "title": "Santos e Pecadores - Não Voltarei a Ser Fiel Official Videoclip 1995"
+        }
+      ],
+      "latitude": 38.705336,
+      "longitude": -9.157491,
+      "radiusMeters": 500
+    },
+    {
+      "id": "amw750bv4wi7w",
+      "tracks": [
+        {
+          "file": "media/a2c2236e698a84518643.mp3",
+          "title": "O elevador da glória-tagged"
+        },
+        {
+          "file": "media/1f671d4346f3817babd7.mp3",
+          "title": "Rádio Macau - O anzol"
+        }
+      ],
+      "latitude": 38.717687,
+      "longitude": -9.142822,
+      "radiusMeters": 350,
+      "area": [
+        [
+          38.714983,
+          -9.139166
+        ],
+        [
+          38.719601,
+          -9.143608
+        ],
+        [
+          38.720237,
+          -9.144187
+        ],
+        [
+          38.719149,
+          -9.146118
+        ],
+        [
+          38.714464,
+          -9.141033
+        ]
+      ]
+    },
+    {
+      "id": "amw759oopybwj",
+      "tracks": [
+        {
+          "file": "media/b3ac3bf53a1369308037.mp3",
+          "title": "Sétima Legião - SETE MARES - 7 SEAS-tagged"
+        },
+        {
+          "file": "media/d9a7666c6a0d9c8effcf.mp3",
+          "title": "HMB ft. Carminho - O Amor é Assim (Lyric Video)"
+        },
+        {
+          "file": "media/8ec857e61822250def5c.mp3",
+          "title": "David Fonseca, Márcia - Deixa Ser"
+        }
+      ],
+      "latitude": 38.693496,
+      "longitude": -9.216371,
+      "radiusMeters": 400
+    },
+    {
+      "id": "amw762it9pwqc",
+      "tracks": [
+        {
+          "file": "media/9c8724a216b2c4f163cd.mp3",
+          "title": "Toranja - Carta"
+        },
+        {
+          "file": "media/168c6381083698f62ad0.mp3",
+          "title": "Rui Veloso A Paixão (Segundo Nicolau da Viola)-tagged"
+        }
+      ],
+      "latitude": 38.701573,
+      "longitude": -9.172039,
+      "radiusMeters": 700,
+      "area": [
+        [
+          38.703128,
+          -9.182339
+        ],
+        [
+          38.706812,
+          -9.164228
+        ],
+        [
+          38.70019,
+          -9.161997
+        ],
+        [
+          38.696162,
+          -9.179592
+        ]
+      ]
+    },
+    {
+      "id": "amwcrx2wsxg8x",
+      "tracks": [
+        {
+          "file": "media/c140e91e7e52814ebcc2.mp3",
+          "title": "Vitorino - Contos do Príncipe Real"
+        },
+        {
+          "file": "media/c484b69a69f4677989dd.mp3",
+          "title": "Paulo Gonzo - Jardins Proibidos"
+        }
+      ],
+      "latitude": 38.71632,
+      "longitude": -9.148607,
+      "radiusMeters": 300
+    },
+    {
+      "id": "amwcx7agnmmrm",
+      "tracks": [
+        {
+          "file": "media/d044470b05865ad04f70.mp3",
+          "title": "Dulce Pontes-Canção do Mar (videoclip oficial)"
+        },
+        {
+          "file": "media/64545a143168768bc329.mp3",
+          "title": "Ornatos Violeta - Ouvi Dizer"
+        },
+        {
+          "file": "media/f53b2482e8481f81964c.mp3",
+          "title": "Jorge Palma - Frágil (Haja Música 1989)"
+        }
+      ],
+      "latitude": 38.696587,
+      "longitude": -9.192681,
+      "radiusMeters": 1000,
+      "area": [
+        [
+          38.697457,
+          -9.204311
+        ],
+        [
+          38.701876,
+          -9.183712
+        ],
+        [
+          38.695582,
+          -9.180622
+        ],
+        [
+          38.691431,
+          -9.20208
+        ]
+      ]
+    },
+    {
+      "id": "amwcxuju3q19l",
+      "tracks": [
+        {
+          "file": "media/6dd2e522363ea7918a1d.mp3",
+          "title": "CARMINHO - O quarto ( fado Pagem ) - [Official Music Video]"
+        },
+        {
+          "file": "media/d4bfc04c0c3a0e3fd453.mp3",
+          "title": "CARMINHO - Estrela [ Official Music Video ]"
+        }
+      ],
+      "latitude": 38.714383,
+      "longitude": -9.158752,
+      "radiusMeters": 380,
+      "area": [
+        [
+          38.724919,
+          -9.152641
+        ],
+        [
+          38.719564,
+          -9.148092
+        ],
+        [
+          38.712703,
+          -9.155688
+        ],
+        [
+          38.705841,
+          -9.16573
+        ],
+        [
+          38.708887,
+          -9.17161
+        ]
+      ]
+    },
+    {
+      "id": "amx3qz11kr4v0",
+      "tracks": [
+        {
+          "file": "media/3e6ad33c93edf38c8ccd.mp3",
+          "title": "Madredeus - O Pastor"
+        },
+        {
+          "file": "media/baae5391a0946b2d9c32.mp3",
+          "title": "Balada da Despedida (Coimbra Tem Mais Encanto)"
+        }
+      ],
+      "latitude": 38.707861,
+      "longitude": -9.138458,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.706702,
+          -9.143125
+        ],
+        [
+          38.70676,
+          -9.143436
+        ],
+        [
+          38.707658,
+          -9.141226
+        ],
+        [
+          38.708119,
+          -9.13922
+        ],
+        [
+          38.708729,
+          -9.138211
+        ],
+        [
+          38.708292,
+          -9.137954
+        ],
+        [
+          38.709078,
+          -9.13451
+        ],
+        [
+          38.707739,
+          -9.134209
+        ],
+        [
+          38.707673,
+          -9.134231
+        ]
+      ]
+    },
+    {
+      "id": "amx3r7ps01het",
+      "tracks": [
+        {
+          "file": "media/68fc6d9e57314102e0e0.mp3",
+          "title": "tagmp3_Zeca-Afonso-SnapYT.App"
+        },
+        {
+          "file": "media/35f75e2e150a2a991be7.mp3",
+          "title": "Liberdade"
+        },
+        {
+          "file": "media/5d36e0a1022369a1979f.mp3",
+          "title": "Moonspell - Alma Mater (acústicoorquestra)(1)-tagged"
+        }
+      ],
+      "latitude": 38.712046,
+      "longitude": -9.153049,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.713402,
+          -9.148049
+        ],
+        [
+          38.715812,
+          -9.152083
+        ],
+        [
+          38.710524,
+          -9.158864
+        ],
+        [
+          38.708448,
+          -9.153199
+        ]
+      ]
+    },
+    {
+      "id": "amx3rnnygtypm",
+      "tracks": [
+        {
+          "file": "media/677b65c754b000bede0e.mp3",
+          "title": "E Ser Lisboa (From Santo António)"
+        },
+        {
+          "file": "media/81e583d72e8fc7264536.mp3",
+          "title": "Sara Correia - Quero É Viver"
+        }
+      ],
+      "latitude": 38.709965,
+      "longitude": -9.134348,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.709106,
+          -9.134907
+        ],
+        [
+          38.709391,
+          -9.133667
+        ],
+        [
+          38.709968,
+          -9.133501
+        ],
+        [
+          38.710864,
+          -9.134295
+        ],
+        [
+          38.710496,
+          -9.135368
+        ]
+      ]
+    },
+    {
+      "id": "amx3sciaglf51",
+      "tracks": [
+        {
+          "file": "media/5d32f49ce7019dda680c.mp3",
+          "title": "Cantata O CONQUISTADOR"
+        },
+        {
+          "file": "media/5d36e0a1022369a1979f.mp3",
+          "title": "Moonspell - Alma Mater (acústicoorquestra)(1)-tagged"
+        }
+      ],
+      "latitude": 38.710966,
+      "longitude": -9.13116,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.709508,
+          -9.132879
+        ],
+        [
+          38.710244,
+          -9.133329
+        ],
+        [
+          38.71225,
+          -9.130722
+        ],
+        [
+          38.711712,
+          -9.129703
+        ],
+        [
+          38.711115,
+          -9.129167
+        ]
+      ]
+    },
+    {
+      "id": "amx3setqhgxrk",
+      "tracks": [
+        {
+          "file": "media/35f75e2e150a2a991be7.mp3",
+          "title": "Liberdade"
+        },
+        {
+          "file": "media/7c765e13dda01618f408.mp3",
+          "title": "Zeca-Afonso-SnapYT.App"
+        }
+      ],
+      "latitude": 38.714427,
+      "longitude": -9.13088,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.712748,
+          -9.129703
+        ],
+        [
+          38.712949,
+          -9.131162
+        ],
+        [
+          38.715937,
+          -9.131817
+        ],
+        [
+          38.716073,
+          -9.13084
+        ]
+      ]
+    },
+    {
+      "id": "amx3skyh4r7k8",
+      "tracks": [
+        {
+          "file": "media/2e3ed35bf32f204d984e.mp3",
+          "title": "São Vicente É de Fora (Marcha de São Vicente de 1935)"
+        }
+      ],
+      "latitude": 38.7151,
+      "longitude": -9.127235,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.715096,
+          -9.128373
+        ],
+        [
+          38.715854,
+          -9.127579
+        ],
+        [
+          38.715753,
+          -9.126034
+        ],
+        [
+          38.714544,
+          -9.125991
+        ],
+        [
+          38.714255,
+          -9.128196
+        ]
+      ]
+    },
+    {
+      "id": "amx3tyc621usm",
+      "tracks": [
+        {
+          "file": "media/f491123970056fba568a.mp3",
+          "title": "Simone de Oliveira - O Trabalho (Ary dos Santos- Fernando Tordo)"
+        }
+      ],
+      "latitude": 38.715826,
+      "longitude": -9.129086,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.717235,
+          -9.129263
+        ],
+        [
+          38.717531,
+          -9.129725
+        ],
+        [
+          38.716892,
+          -9.130003
+        ],
+        [
+          38.714489,
+          -9.128984
+        ],
+        [
+          38.714656,
+          -9.128566
+        ],
+        [
+          38.714899,
+          -9.128668
+        ],
+        [
+          38.715079,
+          -9.128394
+        ]
+      ]
+    },
+    {
+      "id": "amx3u89vrfs4t",
+      "tracks": [
+        {
+          "file": "media/2fe2547915cf2d90f763.mp3",
+          "title": "Viagem - Tiago Bettencourt"
+        },
+        {
+          "file": "media/3e6ad33c93edf38c8ccd.mp3",
+          "title": "Madredeus - O Pastor"
+        }
+      ],
+      "latitude": 38.6954,
+      "longitude": -9.207424,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.696422,
+          -9.204601
+        ],
+        [
+          38.697326,
+          -9.205813
+        ],
+        [
+          38.697216,
+          -9.20783
+        ],
+        [
+          38.695961,
+          -9.212358
+        ],
+        [
+          38.692025,
+          -9.211092
+        ],
+        [
+          38.693449,
+          -9.202852
+        ]
+      ]
+    },
+    {
+      "id": "amx3uqkwh1gp2",
+      "tracks": [
+        {
+          "file": "media/7e81a03172a890b96a52.mp3",
+          "title": "Chico Fininho (remaster 2015)"
+        }
+      ],
+      "latitude": 38.716301,
+      "longitude": -9.135296,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.713392,
+          -9.138222
+        ],
+        [
+          38.713927,
+          -9.13511
+        ],
+        [
+          38.715099,
+          -9.132793
+        ],
+        [
+          38.717475,
+          -9.132707
+        ],
+        [
+          38.719282,
+          -9.133716
+        ],
+        [
+          38.718629,
+          -9.13923
+        ]
+      ]
+    },
+    {
+      "id": "amx3viqarpffu",
+      "tracks": [
+        {
+          "file": "media/60c16f65c0a6b6449d5d.mp3",
+          "title": "Hino da Carta - (1834-1910)"
+        }
+      ],
+      "latitude": 38.713873,
+      "longitude": -9.139364,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.712889,
+          -9.139606
+        ],
+        [
+          38.713149,
+          -9.13835
+        ],
+        [
+          38.714923,
+          -9.139091
+        ],
+        [
+          38.714529,
+          -9.14041
+        ]
+      ]
+    },
+    {
+      "id": "amxblwo9u1isc",
+      "tracks": [
+        {
+          "file": "media/b431123e403a39a10aef.mp3",
+          "title": "Dunas"
+        }
+      ],
+      "latitude": 38.716355,
+      "longitude": -9.168248,
+      "radiusMeters": 50,
+      "area": [
+        [
+          38.719841,
+          -9.169636
+        ],
+        [
+          38.719841,
+          -9.169636
+        ],
+        [
+          38.713582,
+          -9.172425
+        ],
+        [
+          38.711675,
+          -9.170966
+        ],
+        [
+          38.712813,
+          -9.163671
+        ],
+        [
+          38.720377,
+          -9.163156
+        ]
+      ]
+    }
+  ],
+  "videoAds": [
+    {
+      "id": "vmwzjcip4j270",
+      "file": "media/e0c34dfb09067887d5fa.mp4",
+      "everyMinutes": 20,
+      "name": "vmwzjcip4j270.mp4"
+    }
+  ]
+}
