@@ -203,7 +203,7 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
             val monument = state.monument
             when {
                 !state.loaded -> Unit
-                !state.hasContent -> StatusMessage("No tour content found. Put content.zip in this device's Download folder, allow file access for this app, then reopen it.")
+                !state.hasContent -> StatusMessage(state.syncStatus ?: "No tour content found. Connect this device to the internet and it will download the content, or put content.zip in its Download folder, allow file access for this app, then reopen it.")
                 !state.locationAllowed -> StatusMessage("Please allow precise location access for this app.")
                 monument == null && !state.hasFix -> StatusMessage(
                     if (!state.locationOn) {
@@ -219,6 +219,15 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
             }
         }
 
+        state.syncStatus?.let {
+            Text(
+                it,
+                Modifier.align(Alignment.BottomStart).padding(12.dp)
+                    .background(Sign.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                color = Amber, fontSize = 14.sp
+            )
+        }
         state.nowPlaying?.let {
             // Sits above the faint buttons, which take the very corner.
             NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 52.dp))

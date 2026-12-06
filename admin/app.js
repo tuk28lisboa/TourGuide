@@ -39,8 +39,27 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
+// ------------------------------------------------------- publishing settings
+// Items published earlier live on GitHub (a release tagged "content") and are shown from there,
+// so a phone never has to download 500 MB just to change a caption.
+const store = {
+  get(k, d) { try { return localStorage.getItem('tg-' + k) || d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('tg-' + k, v); } catch (e) { /* private mode */ } }
+};
+const repoName = () => store.get('repo', 'tuk28lisboa/tourguide').trim();
+const remoteUrl = (path) => `https://github.com/${repoName()}/releases/download/content/${String(path).split('/').pop()}`;
+// What to show for a photo / track / video: the local file, or the published copy.
+const srcOf = (item) => (item.blob ? urlFor(item.blob) : remoteUrl(item.remote));
+const hasMedia = (item) => !!(item.blob || item.remote);
+async function blobOf(item, type) {
+  if (item.blob) return item.blob;
+  const r = await fetch(remoteUrl(item.remote));
+  if (!r.ok) throw new Error('could not download ' + item.remote);
+  return new Blob([await r.arrayBuffer()], { type });
+}
+
 // -------------------------------------------------------------------- state
-// monument: { id, name, description, lat, lng, photos: [{ id, blob }] }
+// monument: { id, name, description, lat, lng, photos: [{ id, blob | remote, caption }] }   (remote = path of an already published file)
 // audio:    { id, tracks: [{ id, name (original file name), blob }], lat, lng, radius }  (tracks play in order)
 // video:    { id, name (original file name), blob, every (minutes) }  (a video ad that plays on a timer, wherever the tablet is)
 const state = { monuments: [], audio: [], videos: [], sel: null };
@@ -85,7 +104,10 @@ const videoExt = (v) => ((v.name || '').match(/\.(mp4|m4v|webm)$/i) || [, 'mp4']
 const videoMime = (ext) => (ext === 'webm' ? 'video/webm' : 'video/mp4');
 
 async function loadMeta(t) {
-  if (!t.blob) { meta.delete(t.id); return; }
+  if (!t.blob) { // published earlier: only the title is known without downloading the file
+    if (t.remote) meta.set(t.id, { title: t.title || null, artist: null, year: null, cover: null }); else meta.delete(t.id);
+    return;
+  }
   try { meta.set(t.id, await readId3(t.blob)); }
   catch (e) { meta.set(t.id, { title: null, artist: null, year: null, cover: null }); }
 }
@@ -289,7 +311,7 @@ function monumentEditor(m) {
   const photoList = h('div', { class: 'photos' });
   const drawPhotos = () => photoList.replaceChildren(...m.photos.map((p, i) =>
     h('div', { class: 'photo' },
-      h('img', { src: urlFor(p.blob), alt: '' }),
+      h('img', { src: srcOf(p), alt: '' }),
       h('input', {
         type: 'text', class: 'caption', placeholder: 'Caption, e.g. Interior', maxlength: '60',
         value: p.caption || '', 'aria-label': 'Caption shown on this photo',
@@ -328,7 +350,7 @@ function audioEditor(a) {
       h('div', { class: 'track-info' },
         h('strong', {}, m && m.title ? m.title : `${trackTitle(t)} (no title tag)`),
         sub ? h('div', { class: 'track-sub' }, sub) : null,
-        h('audio', { controls: true, preload: 'none', src: urlFor(t.blob) })),
+        h('audio', { controls: true, preload: 'none', src: srcOf(t) })),
       h('div', { class: 'track-actions' },
         h('button', { title: 'Play earlier', disabled: i === 0, onclick: () => { move(a.tracks, i, -1); changed(); } }, '▲'),
         h('button', { title: 'Play later', disabled: i === a.tracks.length - 1, onclick: () => { move(a.tracks, i, 1); changed(); } }, '▼'),
@@ -361,10 +383,10 @@ function audioEditor(a) {
 
 function videoEditor(v) {
   const preview = h('div', { class: 'video-preview-box' });
-  const drawPreview = () => preview.replaceChildren(v.blob
+  const drawPreview = () => preview.replaceChildren(hasMedia(v)
     ? h('div', {},
-        h('video', { class: 'video-preview', controls: true, preload: 'metadata', src: urlFor(v.blob) }),
-        h('div', { class: 'track-sub' }, `${v.name} · ${(v.blob.size / 1048576).toFixed(1)} MB`))
+        h('video', { class: 'video-preview', controls: true, preload: 'metadata', src: srcOf(v) }),
+        h('div', { class: 'track-sub' }, v.blob ? `${v.name} · ${(v.blob.size / 1048576).toFixed(1)} MB` : `${v.name} (already published)`))
     : h('p', { class: 'empty' }, 'No video chosen yet.'));
   drawPreview();
 
@@ -531,8 +553,8 @@ function validate() {
     if (!hasArea(a) && !(a.radius > 0)) problems.push(`${n}: needs a radius above 0`);
   });
   state.videos.forEach((v, i) => {
-    const n = v.blob ? videoTitle(v) : `Video ad #${i + 1}`;
-    if (!v.blob) problems.push(`${n}: needs a video file`);
+    const n = hasMedia(v) ? videoTitle(v) : `Video ad #${i + 1}`;
+    if (!hasMedia(v)) problems.push(`${n}: needs a video file`);
     if (!(v.every >= 1)) problems.push(`${n}: needs an interval of at least 1 minute`);
   });
   return problems;
@@ -544,6 +566,14 @@ async function exportPack() {
   if (problems.length) { alert('Please fix these first:\n\n- ' + problems.join('\n- ')); return; }
 
   const zip = new JSZip();
+  try {
+    for (const m of state.monuments) for (const p of m.photos) if (!p.blob) p.blob = await blobOf(p, 'image/jpeg');
+    for (const a of state.audio) for (const t of a.tracks) if (!t.blob) t.blob = await blobOf(t, 'audio/mpeg');
+    for (const v of state.videos) if (!v.blob) v.blob = await blobOf(v, videoMime(videoExt(v)));
+  } catch (e) {
+    alert('Some files are stored online and could not be downloaded here (' + e.message + '). Use "Publish to tablet" instead of a zip.');
+    return;
+  }
   const monuments = state.monuments.map((m) => ({
     id: m.id,
     name: m.name.trim(),
@@ -645,6 +675,193 @@ async function importPack(file) {
   }
 }
 
+// ------------------------------------------------------------- publishing
+// "Publish to tablet" stores the content on a GitHub release tagged "content": content.json plus one
+// file per photo/song/video, named after a fingerprint of the file. Only files GitHub does not have
+// yet are uploaded, so changing a caption or adding one photo from a phone is quick. The tablet
+// app downloads whatever it is missing (see ContentSync.kt).
+const API = 'https://api.github.com';
+const UPLOADS = 'https://uploads.github.com';
+
+function setStatus(text, busy = true) {
+  const b = $('#banner');
+  b.textContent = text;
+  b.hidden = !text;
+  document.body.classList.toggle('busy', !!text && busy);
+}
+
+async function gh(path, opts = {}, base = API) {
+  const token = store.get('token', '');
+  const headers = { Accept: 'application/vnd.github+json', ...(opts.headers || {}) };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(base + path, { ...opts, headers });
+  if (!r.ok && !(opts.okStatuses || []).includes(r.status)) {
+    let msg = '';
+    try { msg = (await r.json()).message || ''; } catch (e) { /* no body */ }
+    const hint = r.status === 401 || r.status === 403 || r.status === 404
+      ? ' (check the repository name and access token in ⚙ Settings)' : '';
+    throw new Error(`GitHub said ${r.status} ${msg}${hint}`.trim());
+  }
+  return r;
+}
+
+async function fingerprint(blob) {
+  if (blob._fp) return blob._fp;
+  const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+  blob._fp = [...new Uint8Array(digest)].slice(0, 10).map((x) => x.toString(16).padStart(2, '0')).join('');
+  return blob._fp;
+}
+
+async function getRelease(create) {
+  const repo = repoName();
+  const r = await gh(`/repos/${repo}/releases/tags/content`, { okStatuses: [404] });
+  if (r.ok) return r.json();
+  if (!create) return null;
+  const c = await gh(`/repos/${repo}/releases`, {
+    method: 'POST',
+    body: JSON.stringify({ tag_name: 'content', name: 'Tour content (used by the tablet)', make_latest: 'false',
+      body: 'Photos, songs, videos and content.json for the tablet app. Managed by the admin page: do not edit by hand.' })
+  });
+  return c.json();
+}
+
+async function listAssets(release) {
+  const all = [];
+  for (let page = 1; ; page++) {
+    const r = await gh(`/repos/${repoName()}/releases/${release.id}/assets?per_page=100&page=${page}`);
+    const part = await r.json();
+    all.push(...part);
+    if (part.length < 100) return all;
+  }
+}
+
+// Resolves every photo/track/video to a published path (fingerprinted file name) and the blob to upload, if any.
+async function buildPublishPlan() {
+  const uploads = new Map(); // asset name -> blob
+  const put = async (item, ext, type) => {
+    if (!item.blob) return item.remote; // already published: keep its path
+    const name = `${await fingerprint(item.blob)}.${ext}`;
+    uploads.set(name, item.blob.type ? item.blob : new Blob([item.blob], { type }));
+    return `media/${name}`;
+  };
+  const monuments = [];
+  for (const m of state.monuments) {
+    const photos = [];
+    for (const p of m.photos) photos.push({ file: await put(p, 'jpg', 'image/jpeg'), caption: (p.caption || '').trim() });
+    monuments.push({
+      id: m.id, name: m.name.trim(), description: m.description, latitude: m.lat, longitude: m.lng,
+      radiusMeters: radiusOf(m), ...(hasArea(m) ? { area: m.area } : {}), photos
+    });
+  }
+  const audioTriggers = [];
+  for (const a of state.audio) {
+    const tracks = [];
+    for (const t of a.tracks) tracks.push({ file: await put(t, 'mp3', 'audio/mpeg'), title: (t.title || t.name || '').replace(/\.[^.]+$/, '') });
+    audioTriggers.push({
+      id: a.id, tracks, latitude: a.lat, longitude: a.lng, radiusMeters: a.radius > 0 ? a.radius : 50,
+      ...(hasArea(a) ? { area: a.area } : {})
+    });
+  }
+  const videoAds = [];
+  for (const v of state.videos) {
+    videoAds.push({ id: v.id, file: await put(v, videoExt(v), videoMime(videoExt(v))), everyMinutes: v.every, name: v.name });
+  }
+  return { manifest: { version: 2, monuments, audioTriggers, videoAds }, uploads };
+}
+
+async function uploadAsset(release, name, blob) {
+  const r = await gh(`/repos/${repoName()}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`, {
+    method: 'POST', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob, okStatuses: [422]
+  }, UPLOADS);
+  return r.status; // 422 = a file with that name is already there: fine
+}
+
+let publishing = false;
+async function publish() {
+  if (publishing) return;
+  if (!store.get('token', '')) { alert('First open ⚙ Settings and paste your GitHub access token.'); openSettings(); return; }
+  const problems = validate();
+  if (problems.length) { alert('Please fix these first:\n\n- ' + problems.join('\n- ')); return; }
+  publishing = true;
+  try {
+    setStatus('Preparing…');
+    const { manifest, uploads } = await buildPublishPlan();
+    const release = await getRelease(true);
+    const existing = await listAssets(release);
+    const have = new Map(existing.map((a) => [a.name, a]));
+    const todo = [...uploads].filter(([name, blob]) => !have.has(name) || have.get(name).size !== blob.size);
+    let n = 0;
+    for (const [name, blob] of todo) {
+      setStatus(`Uploading ${++n} of ${todo.length}: ${(blob.size / 1048576).toFixed(1)} MB… keep this page open`);
+      const old = have.get(name);
+      if (old) await gh(`/repos/${repoName()}/releases/assets/${old.id}`, { method: 'DELETE' }); // wrong size: replace
+      await uploadAsset(release, name, blob);
+    }
+    // The list goes up last, so the tablet never sees a list that points at missing files.
+    setStatus('Publishing the content list…');
+    const oldList = have.get('content.json');
+    if (oldList) await gh(`/repos/${repoName()}/releases/assets/${oldList.id}`, { method: 'DELETE' });
+    await uploadAsset(release, 'content.json', new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }));
+    // Tidy up files no longer used by anything.
+    const used = new Set(['content.json', ...[...JSON.stringify(manifest).matchAll(/media\/([0-9a-f]+\.\w+)/g)].map((x) => x[1])]);
+    for (const a of existing) if (!used.has(a.name)) await gh(`/repos/${repoName()}/releases/assets/${a.id}`, { method: 'DELETE' });
+    // From now on these items are published: keep only their path, free the memory.
+    markPublished(manifest);
+    setStatus(`Published. The tablet picks it up within about 10 minutes (or when the app is reopened). ${todo.length} file(s) uploaded.`, false);
+    setTimeout(() => setStatus(''), 15000);
+  } catch (e) {
+    setStatus('');
+    alert('Publishing failed: ' + e.message + '\n\nNothing the tablet uses was changed unless the content list was already replaced; just try again.');
+  } finally { publishing = false; }
+}
+
+// After publishing, remember where each file now lives (keeps previews working and avoids re-uploading).
+function markPublished(manifest) {
+  state.monuments.forEach((m, i) => m.photos.forEach((p, j) => { p.remote = manifest.monuments[i].photos[j].file; }));
+  state.audio.forEach((a, i) => a.tracks.forEach((t, j) => { t.remote = manifest.audioTriggers[i].tracks[j].file; }));
+  state.videos.forEach((v, i) => { v.remote = manifest.videoAds[i].file; });
+  scheduleSave();
+}
+
+// Fills the admin page from what is currently published, without downloading the media itself.
+async function loadPublished() {
+  if ((state.monuments.length || state.audio.length || state.videos.length) && !confirm('This replaces everything currently in the admin tool with what is published. Continue?')) return;
+  try {
+    setStatus('Loading the published content…');
+    const release = await getRelease(false);
+    const list = release && (await listAssets(release)).find((a) => a.name === 'content.json');
+    if (!list) throw new Error('nothing has been published yet');
+    const r = await gh(`/repos/${repoName()}/releases/assets/${list.id}`, { headers: { Accept: 'application/octet-stream' } });
+    const data = JSON.parse(await r.text());
+    state.monuments = (data.monuments || []).map((m) => ({
+      id: m.id, name: m.name || '', description: m.description || '', lat: m.latitude, lng: m.longitude,
+      radius: m.radiusMeters > 0 ? m.radiusMeters : 50, area: importArea(m),
+      photos: (m.photos || []).map((p) => ({ id: uid('p'), remote: typeof p === 'string' ? p : p.file, caption: typeof p === 'string' ? '' : (p.caption || '') }))
+    }));
+    state.audio = (data.audioTriggers || []).map((t) => ({
+      id: t.id, lat: t.latitude, lng: t.longitude, radius: t.radiusMeters, area: importArea(t),
+      tracks: (t.tracks || []).map((x) => ({ id: uid('t'), name: (x.title || 'track') + '.mp3', title: x.title || '', remote: x.file }))
+    }));
+    state.videos = (data.videoAds || []).map((a) => ({
+      id: a.id, name: a.name || a.file.split('/').pop(), remote: a.file, every: a.everyMinutes >= 1 ? Math.round(a.everyMinutes) : 10
+    }));
+    state.sel = null;
+    meta.clear();
+    await Promise.all(state.audio.flatMap((a) => a.tracks.map(loadMeta)));
+    renderList(); renderEditor(); drawMap(); fitMap(); scheduleSave();
+    setStatus('');
+  } catch (e) {
+    setStatus('');
+    alert('Could not load the published content: ' + e.message);
+  }
+}
+
+function openSettings() {
+  $('#set-repo').value = repoName();
+  $('#set-token').value = store.get('token', '');
+  $('#settings').showModal();
+}
+
 // --------------------------------------------------------------------- init
 (async function init() {
   initMap();
@@ -654,6 +871,13 @@ async function importPack(file) {
     drawMap();
   }));
   $('#btn-export').addEventListener('click', exportPack);
+  $('#btn-publish').addEventListener('click', publish);
+  $('#btn-load').addEventListener('click', loadPublished);
+  $('#btn-settings').addEventListener('click', openSettings);
+  $('#set-save').addEventListener('click', () => {
+    store.set('repo', $('#set-repo').value.trim() || 'tuk28lisboa/tourguide');
+    store.set('token', $('#set-token').value.trim());
+  });
   $('#btn-import').addEventListener('click', () => $('#file-import').click());
   $('#file-import').addEventListener('change', (e) => {
     const f = e.target.files[0];

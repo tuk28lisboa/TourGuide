@@ -35,6 +35,8 @@ data class NowPlaying(val title: String, val artist: String, val year: String, v
 data class TourState(
     val loaded: Boolean = false,
     val hasContent: Boolean = false,
+    /** While new content is being downloaded: e.g. "Updating content… 3 of 12". */
+    val syncStatus: String? = null,
     val locationAllowed: Boolean = true,
     /** False when Location is switched off in the tablet's quick settings. */
     val locationOn: Boolean = true,
@@ -103,9 +105,12 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     init {
         // Checks once a second whether a video ad is due and allowed to play (no GPS needed).
         viewModelScope.launch {
+            var seconds = 0
             while (true) {
                 delay(1000)
                 checkAds()
+                // While the app is on screen, look for newly published content every 10 minutes.
+                if (foreground && ++seconds % 600 == 0) syncContent()
             }
         }
     }
@@ -129,6 +134,27 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------------------------------------------------------------- content
+
+    private var syncJob: kotlinx.coroutines.Job? = null
+    private var lastSyncAttempt = 0L
+
+    /** Downloads content published from the admin page, if there is any newer. Safe to call often. */
+    fun syncContent(force: Boolean = false) {
+        val now = SystemClock.elapsedRealtime()
+        if (syncJob?.isActive == true) return
+        if (!force && lastSyncAttempt != 0L && now - lastSyncAttempt < 60_000) return
+        lastSyncAttempt = now
+        val ctx = getApplication<Application>()
+        syncJob = viewModelScope.launch {
+            val changed = withContext(Dispatchers.IO) {
+                ContentSync.syncIfNeeded(ctx) { done, total ->
+                    _state.update { it.copy(syncStatus = "Updating content… $done of $total") }
+                }
+            }
+            _state.update { it.copy(syncStatus = null) }
+            if (changed) reloadContent()
+        }
+    }
 
     fun reloadContent() {
         val ctx = getApplication<Application>()

@@ -53,3 +53,20 @@ After that, every time the app starts or comes back to the screen it checks for 
 - Display font: the website uses Oswald, a condensed uppercase face. It could not be bundled here, so the app uses the tablet's own bold condensed font, which looks close. To use Oswald exactly, download Oswald-Bold.ttf, save it as `app/src/main/res/font/display_font.ttf` (create the `font` folder) and rebuild; it is picked up automatically.
 - The first release has the default Android launcher icon and app name "Tour Guide". Change the label in `app/src/main/res/values/strings.xml` and the package name in `app/build.gradle.kts` if you want.
 - The Gradle wrapper jar isn't included. Android Studio sets Gradle up itself from `gradle/wrapper/gradle-wrapper.properties`.
+
+
+## Updating content over the internet (no cable, no zip)
+
+Besides copying a `content.zip` to the tablet, content can be published online and the tablet downloads it by itself.
+
+**One-time setup**
+1. Turn the admin page into a website: on GitHub open the repository, Settings, Pages, "Deploy from a branch", branch `main`, folder `/ (root)`, Save. A minute later the admin page is at `https://tuk28lisboa.github.io/tourguide/admin/` and works in a phone browser.
+2. Create an access token: GitHub, your profile picture, Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Repository access: only `tourguide`. Permissions: Repository permissions, Contents: Read and write. Copy the token.
+3. In the admin page press the gear button and paste the repository (`tuk28lisboa/tourguide`) and the token. They stay in that browser only.
+
+**Every time**
+- Open the admin page, change things, press **Publish to tablet**. Only files GitHub doesn't have yet are uploaded (a file is identified by a fingerprint of its contents), so adding one photo is quick even on a phone. Keep the page open until it says "Published".
+- **Load published** fills the admin page with what is currently published (photos, songs and videos stay online and are just shown from there). Use it on a new phone or browser.
+- The tablet checks every 10 minutes while the app is open, and whenever it is opened, and downloads only what it is missing. "Updating content... 3 of 12" appears in the lower left corner meanwhile. Without internet, or if anything fails, it keeps the content it has.
+- The published files are public (they live on a public GitHub release named `content`). Anyone with the link could download them.
+- `Export content.zip` and the Download-folder route still work as before.

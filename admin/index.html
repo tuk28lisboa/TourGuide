@@ -22,6 +22,8 @@
   button.primary:hover { background: #0d47a1; }
   button.danger { color: var(--danger); border-color: var(--danger); margin-top: 16px; }
   button.add { width: 100%; margin: 6px 0 18px; border-style: dashed; }
+  body.busy { cursor: progress; }
+  #settings { max-width: 440px; width: calc(100% - 32px); border-radius: 8px; border: 1px solid #bbb; }
   #banner { padding: 8px 16px; background: #fff4e5; border-bottom: 1px solid #ffd8a8; font-size: 14px; }
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(320px, 420px) 1fr; }
   aside, #editor { overflow: auto; padding: 12px 14px; background: var(--panel); border-right: 1px solid var(--line); }
@@ -85,10 +87,23 @@
   <div class="actions">
     <button id="btn-import">Open existing content.zip…</button>
     <input id="file-import" type="file" accept=".zip" hidden>
-    <button id="btn-export" class="primary">Export content.zip</button>
+    <button id="btn-export">Export content.zip</button>
+    <button id="btn-load">Load published</button>
+    <button id="btn-publish" class="primary">Publish to tablet</button>
+    <button id="btn-settings" title="Settings" aria-label="Settings">⚙</button>
   </div>
 </header>
 <div id="banner" hidden></div>
+<dialog id="settings">
+  <form method="dialog">
+    <h2 style="margin-top:0">Settings</h2>
+    <label>GitHub repository<br><input id="set-repo" type="text" style="width:100%" placeholder="tuk28lisboa/tourguide"></label>
+    <p></p>
+    <label>GitHub access token<br><input id="set-token" type="password" style="width:100%" autocomplete="off" placeholder="github_pat_..."></label>
+    <p class="hint">The token is kept only in this browser and is used only to publish to the repository above. Create one at GitHub, Settings, Developer settings, Fine-grained tokens: only this repository, permission "Contents: Read and write".</p>
+    <p style="text-align:right"><button value="cancel">Cancel</button> <button id="set-save" value="ok" class="primary">Save</button></p>
+  </form>
+</dialog>
 <main>
   <aside id="list"></aside>
   <section id="editor"></section>

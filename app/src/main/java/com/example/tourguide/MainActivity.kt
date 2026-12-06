@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         vm.setForeground(true)
         vm.reloadContent()
+        vm.syncContent()
         if (hasFineLocation()) vm.startLocation()
 
         val missing = missingPermissions()
