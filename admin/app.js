@@ -856,6 +856,30 @@ async function loadPublished() {
   }
 }
 
+// A "setup link" carries the repository and token in the part of the address after '#', which browsers never
+// send to any server. Opening it on a new device saves them there and removes them from the address bar.
+function applySetupLink() {
+  const m = location.hash.match(/^#setup=(.+)$/);
+  if (!m) return;
+  try {
+    const cfg = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    if (cfg.repo) store.set('repo', cfg.repo);
+    if (cfg.token) store.set('token', cfg.token);
+    history.replaceState(null, '', location.pathname + location.search);
+    setStatus('This device is set up for publishing.', false);
+    setTimeout(() => setStatus(''), 8000);
+  } catch (e) { console.warn('Bad setup link', e); }
+}
+
+async function copySetupLink() {
+  const token = $('#set-token').value.trim() || store.get('token', '');
+  if (!token) { alert('Paste the token first.'); return; }
+  const cfg = btoa(unescape(encodeURIComponent(JSON.stringify({ repo: $('#set-repo').value.trim() || repoName(), token }))));
+  const link = location.origin + location.pathname + '#setup=' + cfg;
+  try { await navigator.clipboard.writeText(link); alert('Setup link copied. Send it to yourself (message, email) and open it on the new device. Anyone with this link can publish, so keep it private.'); }
+  catch (e) { prompt('Copy this setup link:', link); }
+}
+
 function openSettings() {
   $('#set-repo').value = repoName();
   $('#set-token').value = store.get('token', '');
@@ -871,7 +895,9 @@ function openSettings() {
     drawMap();
   }));
   $('#btn-export').addEventListener('click', exportPack);
+  applySetupLink();
   $('#btn-publish').addEventListener('click', publish);
+  $('#set-link').addEventListener('click', copySetupLink);
   $('#btn-load').addEventListener('click', loadPublished);
   $('#btn-settings').addEventListener('click', openSettings);
   $('#set-save').addEventListener('click', () => {
