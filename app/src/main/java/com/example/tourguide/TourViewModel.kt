@@ -596,14 +596,17 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         player = null
         playingId = null
         _state.update { it.copy(nowPlaying = null, paused = false) }
-        if (p == null) return
+        if (p != null) fadeAway(p)
+    }
+
+    /** Fades an already detached player out over about two seconds, then releases it. */
+    private fun fadeAway(p: MediaPlayer) {
         viewModelScope.launch {
             try {
                 p.setOnPreparedListener(null)
                 p.setOnCompletionListener(null)
                 p.setOnErrorListener(null)
-                val playing = try { p.isPlaying } catch (_: Exception) { false }
-                if (playing) {
+                if (isPlayingSafe(p)) {
                     for (i in LEAVE_FADE_STEPS - 1 downTo 0) {
                         val v = i / LEAVE_FADE_STEPS.toFloat()
                         p.setVolume(v, v)
@@ -618,11 +621,13 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun isPlayingSafe(p: MediaPlayer) = try { p.isPlaying } catch (_: Exception) { false }
+
     /** Starts an audio spot from its first track. */
-    private fun play(trigger: AudioTrigger) = playTrack(trigger, 0)
+    private fun play(trigger: AudioTrigger) = playTrack(trigger, 0, crossfade = true)
 
     /** Plays track [index] of the spot; when it ends, the next track follows (see [playNext]). */
-    private fun playTrack(trigger: AudioTrigger, index: Int) {
+    private fun playTrack(trigger: AudioTrigger, index: Int, crossfade: Boolean = false) {
         val track = trigger.tracks[index]
         playJob?.cancel()
         playingId = trigger.id
@@ -630,7 +635,10 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(paused = false) }
         playJob = viewModelScope.launch {
             val meta = withContext(Dispatchers.IO) { readMeta(track) }
-            stopPlayer()
+            // Entering a new area while a song is still playing: the old one fades out as the new one fades in.
+            val old = player
+            val fadeIn = crossfade && old != null && isPlayingSafe(old)
+            if (fadeIn && old != null) { player = null; fadeAway(old) } else stopPlayer()
             val mp = MediaPlayer()
             try {
                 mp.setAudioAttributes(
@@ -640,7 +648,21 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                         .build()
                 )
                 mp.setDataSource(track.file.absolutePath)
-                mp.setOnPreparedListener { if (!songHeld && !_state.value.paused) it.start() } // a song prepared during an ad waits for it
+                if (fadeIn) mp.setVolume(0f, 0f)
+                mp.setOnPreparedListener {
+                    // A song prepared during an ad waits for it.
+                    if (!songHeld && !_state.value.paused) {
+                        it.start()
+                        if (fadeIn) viewModelScope.launch {
+                            for (i in 1..LEAVE_FADE_STEPS) {
+                                if (player !== it) return@launch
+                                val v = i / LEAVE_FADE_STEPS.toFloat()
+                                try { it.setVolume(v, v) } catch (_: Exception) { return@launch }
+                                delay(FADE_STEP_MS)
+                            }
+                        }
+                    }
+                }
                 mp.setOnCompletionListener { p -> playNext(p, trigger, index) }
                 mp.setOnErrorListener { p, what, extra ->
                     Log.w(TAG, "MediaPlayer error $what/$extra")
