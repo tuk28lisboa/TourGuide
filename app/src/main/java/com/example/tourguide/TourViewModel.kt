@@ -35,8 +35,14 @@ data class NowPlaying(val title: String, val artist: String, val year: String, v
 data class TourState(
     val loaded: Boolean = false,
     val hasContent: Boolean = false,
-    /** While new content is being downloaded: e.g. "Updating content… 3 of 12". */
+    /** While new content is being downloaded: progress such as "3 / 12". */
     val syncStatus: String? = null,
+    /** The language chosen on the tablet (English is the tour's original). */
+    val language: Lang = Lang.EN,
+    /** Translations of the tour's descriptions and captions into [language], keyed by the English text. */
+    val translations: Map<String, String> = emptyMap(),
+    /** While a language is being downloaded or the tour translated, e.g. "Translating 3 of 12…". */
+    val i18nStatus: String? = null,
     val locationAllowed: Boolean = true,
     /** False when Location is switched off in the tablet's quick settings. */
     val locationOn: Boolean = true,
@@ -61,6 +67,8 @@ sealed interface Screen {
     data object EndOfTour : Screen
     /** All monuments, alphabetically. */
     data object MonumentList : Screen
+    /** Menu to switch the language. */
+    data object Language : Screen
     /** One monument picked from the list, shown regardless of location. */
     data class MonumentDetail(val monument: Monument) : Screen
     /** All songs in shuffle, with the "What are we listening to?" card almost full screen. */
@@ -110,7 +118,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                 delay(1000)
                 checkAds()
                 // While the app is on screen, look for newly published content every 10 minutes.
-                if (foreground && ++seconds % 600 == 0) syncContent()
+                if (foreground && ++seconds % 600 == 0) { syncContent(); ensureTranslations() }
             }
         }
     }
@@ -133,6 +141,45 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---------------------------------------------------------------- language
+
+    private val translator = ContentTranslator(app)
+    private var translateJob: Job? = null
+
+    init {
+        val saved = Lang.fromCode(app.getSharedPreferences("tourguide", Context.MODE_PRIVATE).getString("language", null))
+        _state.update { it.copy(language = saved, translations = if (saved == Lang.EN) emptyMap() else translator.load(saved)) }
+    }
+
+    fun setLanguage(lang: Lang) {
+        getApplication<Application>().getSharedPreferences("tourguide", Context.MODE_PRIVATE).edit().putString("language", lang.code).apply()
+        translateJob?.cancel()
+        _state.update { it.copy(language = lang, translations = if (lang == Lang.EN) emptyMap() else translator.load(lang), i18nStatus = null) }
+        ensureTranslations()
+    }
+
+    /** Translates descriptions and captions that have no translation yet into the chosen language (needs internet once per language). */
+    fun ensureTranslations() {
+        val lang = _state.value.language
+        if (lang == Lang.EN || translateJob?.isActive == true) return
+        val texts = content.monuments
+            .flatMap { m -> listOf(m.description) + m.photos.map { it.caption } }
+            .filter { it.isNotBlank() }.distinct()
+        if (texts.all { it in _state.value.translations }) return
+        translateJob = viewModelScope.launch {
+            val ok = translator.translateMissing(
+                lang, texts, _state.value.translations,
+                onStatus = { s -> _state.update { it.copy(i18nStatus = s) } },
+                onTranslated = { map -> _state.update { if (it.language == lang) it.copy(translations = map) else it } }
+            )
+            if (!ok) {
+                _state.update { it.copy(i18nStatus = "The translation will finish once this device is online") }
+                delay(8000)
+                _state.update { it.copy(i18nStatus = null) }
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- content
 
     private var syncJob: kotlinx.coroutines.Job? = null
@@ -148,7 +195,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         syncJob = viewModelScope.launch {
             val changed = withContext(Dispatchers.IO) {
                 ContentSync.syncIfNeeded(ctx) { done, total ->
-                    _state.update { it.copy(syncStatus = "Updating content… $done of $total") }
+                    _state.update { it.copy(syncStatus = "$done / $total") }
                 }
             }
             _state.update { it.copy(syncStatus = null) }
@@ -188,6 +235,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
             lastLocation?.let { evaluate(it) }
+            ensureTranslations()
         }
     }
 

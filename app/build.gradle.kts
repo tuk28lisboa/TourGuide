@@ -67,4 +67,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("io.coil-kt:coil-compose:2.7.0")
+    // Offline translation of the tour's descriptions and captions (models are downloaded on first use).
+    implementation("com.google.mlkit:translate:17.0.3")
 }

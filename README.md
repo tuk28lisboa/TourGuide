@@ -70,3 +70,13 @@ Besides copying a `content.zip` to the tablet, content can be published online a
 - The tablet checks every 10 minutes while the app is open, and whenever it is opened, and downloads only what it is missing. "Updating content... 3 of 12" appears in the lower left corner meanwhile. Without internet, or if anything fails, it keeps the content it has.
 - The published files are public (they live on the `content` branch of the public repository, which is rewritten as a single fresh commit on every publish so old versions don't pile up). Anyone with the link could download them.
 - `Export content.zip` and the Download-folder route still work as before.
+
+
+## Languages
+
+The tour's original language is English: write monument descriptions and photo captions in English in the admin page. A faint button at the lower right of the main screen, showing the current language code (EN), opens a menu with English, Portuguese, Spanish, French, German, Italian, Dutch, Chinese, Japanese and Korean (the names are in English on purpose). Choosing one switches the whole app:
+
+- The app's own texts (titles, the review screen, messages) are translated by hand in `I18n.kt` (`UiStrings`). Edit them there if you want different wording.
+- Descriptions and photo captions are translated on the tablet by Google's offline translator (ML Kit). Each language needs a one-time download of about 30 MB while the tablet is online ("Downloading Portuguese..." and "Translating 3 of 12..." appear in the lower left corner). After that it works without internet, and translations are remembered, so each text is translated only once. When you publish new or changed texts, they are translated the next time the app has internet.
+- Monument names, song titles and artists are not translated. Until a translation exists, the English text is shown.
+- The chosen language is remembered when the app restarts.

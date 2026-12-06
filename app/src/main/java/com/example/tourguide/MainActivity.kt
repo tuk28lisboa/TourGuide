@@ -46,7 +46,8 @@ class MainActivity : ComponentActivity() {
                     onOpen = vm::openScreen,
                     onClose = vm::closeScreen,
                     onTogglePause = vm::togglePause,
-                    onSkip = vm::skip
+                    onSkip = vm::skip,
+                    onSelectLanguage = vm::setLanguage
                 )
             }
         }

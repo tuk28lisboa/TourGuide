@@ -37,6 +37,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -107,19 +108,24 @@ fun TourScreen(
     onOpen: (Screen) -> Unit,
     onClose: () -> Unit,
     onTogglePause: () -> Unit,
-    onSkip: () -> Unit
+    onSkip: () -> Unit,
+    onSelectLanguage: (Lang) -> Unit
 ) {
+    val i18n = remember(state.language, state.translations) { I18n(state.language, state.translations) }
     // The tablet's back key leaves any extra screen, like the close button does.
     BackHandler(enabled = state.screen != Screen.Main) { onClose() }
+    CompositionLocalProvider(LocalI18n provides i18n) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val screen = state.screen) {
             Screen.Main -> MainScreen(state, onOpen, onTogglePause, onSkip)
             Screen.EndOfTour -> EndOfTourScreen(onClose)
             Screen.MonumentList -> MonumentListScreen(state, onOpen, onClose)
+            Screen.Language -> LanguageScreen(state.language, onSelectLanguage, onClose)
             is Screen.MonumentDetail -> MonumentDetailScreen(screen.monument, state, onTogglePause, onSkip, onClose)
             Screen.Player -> PlayerScreen(state.nowPlaying, state.paused, onTogglePause, onSkip, onClose)
             is Screen.Ad -> AdScreen(screen.ad, onClose)
         }
+    }
     }
 }
 
@@ -145,7 +151,7 @@ private fun Frame(
             horizontalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Text(
-                title,
+                tr(title),
                 modifier = Modifier.weight(1f),
                 fontFamily = rememberTitleFont(),
                 fontWeight = FontWeight.Bold,
@@ -203,13 +209,13 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
             val monument = state.monument
             when {
                 !state.loaded -> Unit
-                !state.hasContent -> StatusMessage(state.syncStatus ?: "No tour content found. Connect this device to the internet and it will download the content, or put content.zip in its Download folder, allow file access for this app, then reopen it.")
+                !state.hasContent -> StatusMessage(state.syncStatus?.let { tr("Updating content…") + " " + it } ?: "No tour content found. Connect this device to the internet and it will download the content, or put content.zip in its Download folder, allow file access for this app, then reopen it.")
                 !state.locationAllowed -> StatusMessage("Please allow precise location access for this app.")
                 monument == null && !state.hasFix -> StatusMessage(
                     if (!state.locationOn) {
                         "Location is switched off. Switch it on in this device's quick settings."
                     } else {
-                        "Looking for your location… Without internet, the first GPS fix can take a few minutes and needs a clear view of the sky."
+                        tr("Looking for your location… Without internet, the first GPS fix can take a few minutes and needs a clear view of the sky.")
                     }
                 )
                 monument == null -> ReviewBody(reserveForCard = state.nowPlaying != null, intro = null)
@@ -219,7 +225,7 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
             }
         }
 
-        state.syncStatus?.let {
+        (state.syncStatus?.let { tr("Updating content…") + " " + it } ?: state.i18nStatus)?.let {
             Text(
                 it,
                 Modifier.align(Alignment.BottomStart).padding(12.dp)
@@ -233,7 +239,7 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
             NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 52.dp))
         }
         if (state.hasContent) {
-            FaintButtons(state.hasSongs, state.nowPlaying != null, state.paused, onOpen, onTogglePause, onSkip, Modifier.align(Alignment.BottomEnd).padding(8.dp))
+            FaintButtons(state.hasSongs, state.nowPlaying != null, state.paused, state.language, onOpen, onTogglePause, onSkip, Modifier.align(Alignment.BottomEnd).padding(8.dp))
         }
     }
 }
@@ -241,11 +247,12 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
 /** Three nearly invisible buttons: end-of-tour review, monument list, music player. */
 @Composable
 private fun FaintButtons(
-    showPlayer: Boolean, songPlaying: Boolean, paused: Boolean,
+    showPlayer: Boolean, songPlaying: Boolean, paused: Boolean, language: Lang,
     onOpen: (Screen) -> Unit, onTogglePause: () -> Unit, onSkip: () -> Unit, modifier: Modifier
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (songPlaying) PauseSkip(paused, onTogglePause, onSkip)
+        FaintButton(language.code.uppercase(), "Language") { onOpen(Screen.Language) }
         FaintButton("★", "Review request") { onOpen(Screen.EndOfTour) }
         FaintButton("≡", "Monument list") { onOpen(Screen.MonumentList) }
         if (showPlayer) FaintButton("♪", "Music player") { onOpen(Screen.Player) }
@@ -292,7 +299,7 @@ private fun EndOfTourScreen(onClose: () -> Unit) {
     // No song plays here and no card is shown (the view model stopped the location's song).
     Box(Modifier.fillMaxSize()) {
         Frame("DID YOU ENJOY THE TOUR?", bottomPadding = 56.dp) {
-            ReviewBody(reserveForCard = false, intro = "If you enjoyed the tour")
+            ReviewBody(reserveForCard = false, intro = tr("If you enjoyed the tour"))
         }
         FaintClose(onClose, Modifier.align(Alignment.BottomEnd).padding(8.dp))
     }
@@ -355,6 +362,47 @@ private fun MonumentListScreen(state: TourState, onOpen: (Screen) -> Unit, onClo
                             )
                             Text("\u203A", fontSize = 32.sp, color = TramRed)
                         }
+                    }
+                }
+            }
+        }
+        FaintClose(onClose, Modifier.align(Alignment.BottomEnd).padding(8.dp))
+    }
+}
+
+/** Menu to switch the language. The names are in English, so the owner can find them. */
+@Composable
+private fun LanguageScreen(current: Lang, onSelect: (Lang) -> Unit, onClose: () -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        Frame("LANGUAGE", bottomPadding = 0.dp) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 72.dp)
+            ) {
+                items(Lang.entries.toList(), key = { it.code }) { lang ->
+                    val row = RoundedCornerShape(8.dp)
+                    val selected = lang == current
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(row)
+                            .background(if (selected) TramYellow else Paper)
+                            .border(2.dp, Ink, row)
+                            .clickable { onSelect(lang); onClose() }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            lang.label.uppercase(),
+                            modifier = Modifier.weight(1f),
+                            fontFamily = rememberTitleFont(),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 26.sp,
+                            letterSpacing = 0.5.sp,
+                            color = Ink
+                        )
+                        if (selected) Text("\u2713", fontSize = 28.sp, color = Ink)
                     }
                 }
             }
@@ -479,7 +527,7 @@ private fun SongPlate(modifier: Modifier, nowPlaying: NowPlaying?) {
     ) {
         if (nowPlaying == null) {
             Text(
-                "Getting the next song ready…",
+                tr("Getting the next song ready…"),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 28.sp, lineHeight = 40.sp),
                 color = Ink
             )
@@ -517,7 +565,7 @@ private fun SongPlate(modifier: Modifier, nowPlaying: NowPlaying?) {
         }
         Rail()
         Text(
-            "ALL SONGS, SHUFFLED",
+            tr("ALL SONGS, SHUFFLED"),
             fontFamily = rememberTitleFont(),
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
@@ -623,8 +671,9 @@ private fun ReviewBody(reserveForCard: Boolean, intro: String?) {
 /** The review text on a notice plate: cream paper, heavy outline, two brass screws. */
 @Composable
 private fun ReviewText(modifier: Modifier, intro: String?) {
+    val goTo = tr("Go to")
     val message = buildAnnotatedString {
-        append("Go to ")
+        append(goTo + " ")
         withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = TramRed)) {
             append("tinyurl.com/mazetours")
         }
@@ -648,7 +697,7 @@ private fun ReviewText(modifier: Modifier, intro: String?) {
                 )
             }
             Text(
-                "Please leave me a review " + "⭐".repeat(5), // five star emojis
+                tr("Please leave me a review") + " " + "⭐".repeat(5), // five star emojis
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 28.sp, lineHeight = 40.sp),
                 fontWeight = FontWeight.ExtraBold,
                 color = Ink
@@ -659,7 +708,7 @@ private fun ReviewText(modifier: Modifier, intro: String?) {
                 color = Ink
             )
             Text(
-                "Or scan the QR code",
+                tr("Or scan the QR code"),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 28.sp, lineHeight = 40.sp),
                 color = Ink
             )
@@ -764,7 +813,7 @@ private fun MonumentText(monument: Monument, reserveForCard: Boolean, modifier: 
         Rail()
         Spacer(Modifier.height(16.dp))
         Text(
-            monument.description,
+            tr(monument.description),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp, lineHeight = 30.sp),
             color = Ink
         )
@@ -784,7 +833,7 @@ private fun PhotoPager(photos: List<MonumentPhoto>, modifier: Modifier) {
                 .border(2.dp, Sign, frame),
             contentAlignment = Alignment.Center
         ) {
-            Text("No photos", color = Muted)
+            Text(tr("No photos"), color = Muted)
         }
         return
     }
@@ -834,7 +883,7 @@ private fun PhotoPager(photos: List<MonumentPhoto>, modifier: Modifier) {
                             .padding(start = 16.dp, bottom = 16.dp)
                     ) {
                         Text(
-                            photo.caption,
+                            tr(photo.caption),
                             color = OnWood,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
@@ -892,7 +941,7 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            "WHAT ARE WE LISTENING TO?",
+            tr("WHAT ARE WE LISTENING TO?"),
             fontFamily = rememberTitleFont(),
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
