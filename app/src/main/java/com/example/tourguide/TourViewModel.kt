@@ -162,11 +162,15 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     fun ensureTranslations() {
         val lang = _state.value.language
         if (lang == Lang.EN || translateJob?.isActive == true) return
-        val texts = content.monuments
-            .flatMap { m -> listOf(m.description) + m.photos.map { it.caption } }
-            .filter { it.isNotBlank() }.distinct()
-        if (texts.all { it in _state.value.translations }) return
         translateJob = viewModelScope.launch {
+            // First the carefully made translations, if any were published; they beat the machine ones.
+            if (withContext(Dispatchers.IO) { translator.fetchCurated(lang) }) {
+                _state.update { if (it.language == lang) it.copy(translations = translator.load(lang)) else it }
+            }
+            val texts = content.monuments
+                .flatMap { m -> listOf(m.description) + m.photos.map { it.caption } }
+                .filter { it.isNotBlank() }.distinct()
+            if (texts.all { it in _state.value.translations }) return@launch
             val ok = translator.translateMissing(
                 lang, texts, _state.value.translations,
                 onStatus = { s -> _state.update { it.copy(i18nStatus = s) } },

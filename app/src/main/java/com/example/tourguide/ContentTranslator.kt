@@ -10,6 +10,8 @@ import com.google.mlkit.nl.translate.TranslatorOptions
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -22,14 +24,48 @@ import kotlin.coroutines.resumeWithException
 class ContentTranslator(private val context: Context) {
     private fun cacheFile(lang: Lang) = File(context.filesDir, "translations_${lang.code}.json")
 
-    fun load(lang: Lang): Map<String, String> {
-        val f = cacheFile(lang)
+    private fun curatedFile(lang: Lang) = File(context.filesDir, "curated_${lang.code}.json")
+
+    private fun readMap(f: File): Map<String, String> {
         if (!f.isFile) return emptyMap()
         return try {
             val o = JSONObject(f.readText())
             o.keys().asSequence().associateWith { o.getString(it) }
         } catch (e: Exception) {
             emptyMap()
+        }
+    }
+
+    /** The machine translations, overridden by the carefully made ones (downloaded from the "translations" branch) where those exist. */
+    fun load(lang: Lang): Map<String, String> = readMap(cacheFile(lang)) + readMap(curatedFile(lang))
+
+    /**
+     * Downloads the carefully made translations for [lang] (file "<code>.json" on the "translations" branch,
+     * English text -> translated text). Returns true if new ones were stored. Blocking: call off the main thread.
+     */
+    fun fetchCurated(lang: Lang): Boolean {
+        val address = "https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH/${lang.code}.json?t=${System.currentTimeMillis()}"
+        return try {
+            val c = URL(address).openConnection() as HttpURLConnection
+            c.connectTimeout = 15_000
+            c.readTimeout = 30_000
+            c.setRequestProperty("Cache-Control", "no-cache")
+            try {
+                if (c.responseCode != 200) return false
+                val text = c.inputStream.bufferedReader().use { it.readText() }
+                JSONObject(text) // throws if it is not valid
+                val f = curatedFile(lang)
+                if (f.isFile && f.readText() == text) return false
+                val tmp = File(f.path + ".part")
+                tmp.writeText(text)
+                if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+                true
+            } finally {
+                c.disconnect()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Curated translations not fetched: ${e.message}")
+            false
         }
     }
 
@@ -94,5 +130,8 @@ class ContentTranslator(private val context: Context) {
 
     private companion object {
         const val TAG = "ContentTranslator"
+        const val OWNER = "tuk28lisboa"
+        const val REPO = "tourguide"
+        const val BRANCH = "translations"
     }
 }
