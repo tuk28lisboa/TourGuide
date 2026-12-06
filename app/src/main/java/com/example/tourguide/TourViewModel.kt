@@ -473,9 +473,9 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     /** Music player: jump to the next song of the shuffle. */
     fun skip() {
         if (!shuffleActive) {
-            // A song from the tablet's location: jump to the next track of the spot, or end it after the last.
+            // A song from the tablet's location: jump to the next track of the spot; after the last, back to the first.
             val t = content.audioTriggers.firstOrNull { it.id == playingId } ?: return
-            if (playingIndex + 1 < t.tracks.size) playTrack(t, playingIndex + 1) else fadeOutAndStop()
+            playTrack(t, (playingIndex + 1) % t.tracks.size)
             return
         }
         _state.update { it.copy(paused = false) }
