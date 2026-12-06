@@ -783,9 +783,11 @@ async function publish() {
   const problems = validate();
   if (problems.length) { alert('Please fix these first:\n\n- ' + problems.join('\n- ')); return; }
   publishing = true;
+  let step = 'preparing';
   try {
     setStatus('Preparing…');
     const { manifest, uploads } = await buildPublishPlan();
+    step = 'contacting GitHub (api.github.com)';
     const release = await getRelease(true);
     const existing = await listAssets(release);
     const have = new Map(existing.map((a) => [a.name, a]));
@@ -795,9 +797,11 @@ async function publish() {
       setStatus(`Uploading ${++n} of ${todo.length}: ${(blob.size / 1048576).toFixed(1)} MB… keep this page open`);
       const old = have.get(name);
       if (old) await gh(`/repos/${repoName()}/releases/assets/${old.id}`, { method: 'DELETE' }); // wrong size: replace
+      step = `uploading a ${(blob.size / 1048576).toFixed(1)} MB file to uploads.github.com`;
       await uploadAsset(release, name, blob);
     }
     // The list goes up last, so the tablet never sees a list that points at missing files.
+    step = 'publishing the content list';
     setStatus('Publishing the content list…');
     const oldList = have.get('content.json');
     if (oldList) await gh(`/repos/${repoName()}/releases/assets/${oldList.id}`, { method: 'DELETE' });
@@ -811,7 +815,7 @@ async function publish() {
     setTimeout(() => setStatus(''), 15000);
   } catch (e) {
     setStatus('');
-    alert('Publishing failed: ' + e.message + '\n\nNothing the tablet uses was changed unless the content list was already replaced; just try again.');
+    alert(`Publishing failed while ${step}: ${e.message}` + '\n\nNothing the tablet uses was changed unless the content list was already replaced; just try again.');
   } finally { publishing = false; }
 }
 
@@ -880,6 +884,26 @@ async function copySetupLink() {
   catch (e) { prompt('Copy this setup link:', link); }
 }
 
+// Checks the two GitHub addresses the publisher talks to, so a failure can be pinned down.
+async function testConnection() {
+  const out = [];
+  const repo = $('#set-repo').value.trim() || repoName();
+  store.set('repo', repo);
+  const token = $('#set-token').value.trim();
+  if (token) store.set('token', token);
+  try {
+    const r = await gh(`/repos/${repo}`, {}, API);
+    const j = await r.json();
+    out.push(`1. api.github.com: OK (repository ${j.full_name}${j.permissions && j.permissions.push ? ', you may write to it' : ', but this token may NOT write to it'})`);
+  } catch (e) { out.push('1. api.github.com: FAILED - ' + e.message); }
+  try {
+    const r = await fetch(`${UPLOADS}/repos/${repo}/releases/0/assets?name=probe.txt`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + store.get('token', ''), 'Content-Type': 'text/plain' }, body: 'probe' });
+    out.push(`2. uploads.github.com: reachable from this page (answer ${r.status}, as expected for a fake upload)`);
+  } catch (e) { out.push('2. uploads.github.com: BLOCKED for web pages (' + e.message + ')'); }
+  alert(out.join('\n\n'));
+}
+
 function openSettings() {
   $('#set-repo').value = repoName();
   $('#set-token').value = store.get('token', '');
@@ -898,6 +922,7 @@ function openSettings() {
   applySetupLink();
   $('#btn-publish').addEventListener('click', publish);
   $('#set-link').addEventListener('click', copySetupLink);
+  $('#set-test').addEventListener('click', testConnection);
   $('#btn-load').addEventListener('click', loadPublished);
   $('#btn-settings').addEventListener('click', openSettings);
   $('#set-save').addEventListener('click', () => {
