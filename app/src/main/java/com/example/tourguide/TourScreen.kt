@@ -958,8 +958,8 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
             tr("WHAT ARE WE LISTENING TO?"),
             fontFamily = rememberTitleFont(),
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            lineHeight = 16.sp,
+            fontSize = 15.sp,
+            lineHeight = 17.sp,
             letterSpacing = 1.sp,
             color = TramRed,
             maxLines = 2
@@ -972,14 +972,14 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
                     contentDescription = "Album cover",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(60.dp)
+                        .size(72.dp)
                         .clip(coverShape)
                         .border(2.dp, Sign, coverShape)
                 )
             } else {
                 Box(
                     Modifier
-                        .size(60.dp)
+                        .size(72.dp)
                         .clip(coverShape)
                         .background(TramYellow)
                         .border(2.dp, Sign, coverShape),
@@ -996,7 +996,7 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
                 // Song name on the first line, in italics...
                 Text(
                     nowPlaying.title,
-                    style = MaterialTheme.typography.titleMedium, // 16sp
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                     fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Medium,
                     color = Ink,
@@ -1007,7 +1007,7 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
                 if (nowPlaying.artist.isNotBlank()) {
                     Text(
                         nowPlaying.artist,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp),
                         fontWeight = FontWeight.Bold,
                         color = Ink,
                         maxLines = 1,
@@ -1018,7 +1018,7 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
                 if (nowPlaying.year.isNotBlank()) {
                     Text(
                         nowPlaying.year,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                         fontWeight = FontWeight.Medium,
                         color = Ink,
                         maxLines = 1
