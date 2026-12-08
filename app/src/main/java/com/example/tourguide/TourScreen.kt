@@ -44,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -67,6 +68,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
@@ -202,6 +204,9 @@ private fun FaintClose(onClose: () -> Unit, modifier: Modifier = Modifier, onDar
 @Composable
 private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause: () -> Unit, onSkip: () -> Unit) {
     // Outside every monument's circle (and we know where we are): ask for a review instead.
+    val density = LocalDensity.current
+    var cardHeight by remember { mutableStateOf(0.dp) }
+    val cardClearance = cardClearanceFor(state.nowPlaying != null, cardHeight)
     val showReview = state.loaded && state.hasContent && state.locationAllowed &&
         state.hasFix && state.monument == null
     Box(Modifier.fillMaxSize()) {
@@ -218,9 +223,9 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
                         tr("Looking for your location… Without internet, the first GPS fix can take a few minutes and needs a clear view of the sky.")
                     }
                 )
-                monument == null -> ReviewBody(reserveForCard = state.nowPlaying != null, intro = null)
+                monument == null -> ReviewBody(cardClearance = cardClearance, intro = null)
                 else -> key(monument.id) {
-                    MonumentView(monument, reserveForCard = state.nowPlaying != null)
+                    MonumentView(monument, cardClearance)
                 }
             }
         }
@@ -236,7 +241,7 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
         }
         state.nowPlaying?.let {
             // Sits above the faint buttons, which take the very corner.
-            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 36.dp))
+            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = CARD_BOTTOM).onSizeChanged { size -> cardHeight = with(density) { size.height.toDp() } })
         }
         if (state.hasContent) {
             FaintButtons(state.hasSongs, state.nowPlaying != null, state.paused, state.language, onOpen, onTogglePause, onSkip, Modifier.align(Alignment.BottomEnd).padding(8.dp))
@@ -299,7 +304,7 @@ private fun EndOfTourScreen(onClose: () -> Unit) {
     // No song plays here and no card is shown (the view model stopped the location's song).
     Box(Modifier.fillMaxSize()) {
         Frame("DID YOU ENJOY THE TOUR?", bottomPadding = 56.dp) {
-            ReviewBody(reserveForCard = false, intro = tr("If you enjoyed the tour"))
+            ReviewBody(cardClearance = 0.dp, intro = tr("If you enjoyed the tour"))
         }
         FaintClose(onClose, Modifier.align(Alignment.BottomEnd).padding(8.dp))
     }
@@ -416,15 +421,18 @@ private fun LanguageScreen(current: Lang, onSelect: (Lang) -> Unit, onClose: () 
 private fun MonumentDetailScreen(
     monument: Monument, state: TourState, onTogglePause: () -> Unit, onSkip: () -> Unit, onClose: () -> Unit
 ) {
+    val density = LocalDensity.current
+    var cardHeight by remember { mutableStateOf(0.dp) }
+    val cardClearance = cardClearanceFor(state.nowPlaying != null, cardHeight)
     Box(Modifier.fillMaxSize()) {
         Frame("WHERE ARE WE?", bottomPadding = 56.dp, tight = true) {
             key(monument.id) {
-                MonumentView(monument, reserveForCard = state.nowPlaying != null)
+                MonumentView(monument, cardClearance)
             }
         }
         state.nowPlaying?.let {
             // Above the faint close button, which takes the very corner.
-            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 36.dp))
+            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = CARD_BOTTOM).onSizeChanged { size -> cardHeight = with(density) { size.height.toDp() } })
         }
         Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (state.nowPlaying != null) PauseSkip(state.paused, onTogglePause, onSkip)
@@ -633,11 +641,11 @@ private const val REVIEW_TITLE = "ENJOYING THE TOUR?"
 
 /** Shown whenever the tablet is outside every monument's radius. */
 @Composable
-private fun ReviewBody(reserveForCard: Boolean, intro: String?) {
+private fun ReviewBody(cardClearance: Dp, intro: String?) {
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .padding(bottom = if (reserveForCard) CARD_CLEARANCE else 0.dp)
+            .padding(bottom = cardClearance)
     ) {
         // Copy the available size first: inside the nested Row/Column below, Compose does not
         // allow reading maxWidth/maxHeight from this outer scope directly.
@@ -776,30 +784,36 @@ private fun StatusMessage(text: String) {
  * shrinking everything above and beside it.
  */
 @Composable
-private fun MonumentView(monument: Monument, reserveForCard: Boolean) {
+private fun MonumentView(monument: Monument, cardClearance: Dp) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth > 720.dp) {
             // A square as tall as the space allows (but never more than 60% of the width); the text takes the rest.
             val side = minOf(maxHeight, maxWidth * 0.6f)
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                 PhotoPager(monument.photos, Modifier.size(side))
-                MonumentText(monument, reserveForCard, Modifier.weight(1f).fillMaxHeight())
+                MonumentText(monument, cardClearance, Modifier.weight(1f).fillMaxHeight())
             }
         } else {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 PhotoPager(monument.photos, Modifier.fillMaxWidth().weight(1f))
-                MonumentText(monument, reserveForCard, Modifier.fillMaxWidth().weight(1f))
+                MonumentText(monument, cardClearance, Modifier.fillMaxWidth().weight(1f))
             }
         }
     }
 }
 
-// Height of the now-playing card (heading plus up to three text lines) plus its margin, less the space the text column already ends above the screen edge.
-private val CARD_CLEARANCE = 150.dp
+// Where the content area ends above the screen edge, and where the now-playing card sits.
+private val CONTENT_BOTTOM = 56.dp
+private val CARD_BOTTOM = 36.dp
+
+/** How far the text must stop short of the bottom edge of the content area to stay clear of a card of [cardHeight]. */
+private fun cardClearanceFor(showing: Boolean, cardHeight: Dp): Dp =
+    if (showing) maxOf(0.dp, CARD_BOTTOM + cardHeight + 8.dp - CONTENT_BOTTOM) else 0.dp
 
 @Composable
-private fun MonumentText(monument: Monument, reserveForCard: Boolean, modifier: Modifier) {
-    Column(modifier.verticalScroll(rememberScrollState())) {
+private fun MonumentText(monument: Monument, cardClearance: Dp, modifier: Modifier) {
+    // The text area ends just above the now-playing card (if any), so the text never runs behind it.
+    Column(modifier.padding(bottom = cardClearance).verticalScroll(rememberScrollState())) {
         Text(
             monument.name.uppercase(),
             fontFamily = rememberTitleFont(),
@@ -817,7 +831,7 @@ private fun MonumentText(monument: Monument, reserveForCard: Boolean, modifier: 
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp, lineHeight = 30.sp),
             color = Ink
         )
-        Spacer(Modifier.height(if (reserveForCard) CARD_CLEARANCE else 44.dp)) // last lines stay clear of the faint buttons
+        Spacer(Modifier.height(if (cardClearance > 0.dp) 8.dp else 44.dp)) // last lines stay clear of the card / the faint buttons
     }
 }
 
