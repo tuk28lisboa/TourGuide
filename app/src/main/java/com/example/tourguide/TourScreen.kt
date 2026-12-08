@@ -236,7 +236,7 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
         }
         state.nowPlaying?.let {
             // Sits above the faint buttons, which take the very corner.
-            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 52.dp))
+            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 36.dp))
         }
         if (state.hasContent) {
             FaintButtons(state.hasSongs, state.nowPlaying != null, state.paused, state.language, onOpen, onTogglePause, onSkip, Modifier.align(Alignment.BottomEnd).padding(8.dp))
@@ -280,14 +280,14 @@ private fun FaintButton(
 ) {
     Box(
         Modifier
-            .size(width = 64.dp, height = 30.dp)
-            .clip(RoundedCornerShape(15.dp))
+            .size(width = 64.dp, height = 22.dp)
+            .clip(RoundedCornerShape(11.dp))
             .background(background)
             .clickable(onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
-        Text(glyph, fontSize = 17.sp, color = glyphColor)
+        Text(glyph, fontSize = 14.sp, lineHeight = 14.sp, color = glyphColor)
     }
 }
 
@@ -424,7 +424,7 @@ private fun MonumentDetailScreen(
         }
         state.nowPlaying?.let {
             // Above the faint close button, which takes the very corner.
-            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 52.dp))
+            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 36.dp))
         }
         Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (state.nowPlaying != null) PauseSkip(state.paused, onTogglePause, onSkip)
@@ -795,7 +795,7 @@ private fun MonumentView(monument: Monument, reserveForCard: Boolean) {
 }
 
 // Height of the now-playing card (heading plus up to three text lines) plus its margin, less the space the text column already ends above the screen edge.
-private val CARD_CLEARANCE = 190.dp
+private val CARD_CLEARANCE = 150.dp
 
 @Composable
 private fun MonumentText(monument: Monument, reserveForCard: Boolean, modifier: Modifier) {
@@ -936,15 +936,16 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
             .clip(plate)
             .background(Paper)
             .border(3.dp, Ink, plate)
-            .drawBehind { drawScrews(inset = 12.dp, radius = 5.dp) }
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .drawBehind { drawScrews(inset = 8.dp, radius = 4.dp) }
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             tr("WHAT ARE WE LISTENING TO?"),
             fontFamily = rememberTitleFont(),
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            fontSize = 14.sp,
+            lineHeight = 16.sp,
             letterSpacing = 1.sp,
             color = TramRed,
             maxLines = 2
@@ -957,14 +958,14 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
                     contentDescription = "Album cover",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(72.dp)
+                        .size(60.dp)
                         .clip(coverShape)
                         .border(2.dp, Sign, coverShape)
                 )
             } else {
                 Box(
                     Modifier
-                        .size(72.dp)
+                        .size(60.dp)
                         .clip(coverShape)
                         .background(TramYellow)
                         .border(2.dp, Sign, coverShape),
