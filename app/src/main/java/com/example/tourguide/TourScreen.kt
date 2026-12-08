@@ -828,7 +828,7 @@ private fun MonumentText(monument: Monument, cardClearance: Dp, modifier: Modifi
         Spacer(Modifier.height(16.dp))
         Text(
             tr(monument.description),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp, lineHeight = 30.sp),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp, lineHeight = 30.sp, textAlign = TextAlign.Justify),
             color = Ink
         )
         Spacer(Modifier.height(if (cardClearance > 0.dp) 8.dp else 44.dp)) // last lines stay clear of the card / the faint buttons

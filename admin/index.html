@@ -35,6 +35,7 @@
   .field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
   input[type=text], input[type=number], textarea { width: 100%; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; }
   textarea { resize: vertical; }
+  .count { text-align: right; font-size: 13px; color: var(--muted); margin-top: 2px; }
   .shape-pick { display: flex; margin: 0 0 8px; }
   .shape-pick button { border-radius: 0; padding: 5px 12px; font-size: 13px; }
   .shape-pick button:first-child { border-radius: 6px 0 0 6px; }
@@ -48,7 +49,7 @@
   .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 6px 0 10px; }
   .photo { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
   .photo input.caption { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 5px 7px; font-size: 13px; }
-  .photo img { display: block; width: 100%; height: 80px; object-fit: cover; }
+  .photo img { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; } /* square, like the app's photo frame */
   .photo-actions { display: flex; }
   .photo-actions button { flex: 1; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 3px 0; }
   .preview { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0 14px; }
@@ -120,7 +121,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="id3.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="id3.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -324,10 +324,17 @@ function monumentEditor(m) {
         h('button', { title: 'Remove photo', onclick: () => { m.photos.splice(i, 1); drawPhotos(); scheduleSave(); } }, '✕')))));
   drawPhotos();
 
+  // Characters left for the description (spaces included). Only informational: going over changes nothing.
+  const DESCRIPTION_LIMIT = 330;
+  const descriptionCount = h('div', { class: 'count' });
+  const updateCount = () => { descriptionCount.textContent = `${DESCRIPTION_LIMIT - (m.description || '').length} / ${DESCRIPTION_LIMIT}`; };
+  const descriptionBox = h('textarea', { rows: 8, oninput: (e) => { m.description = e.target.value; updateCount(); scheduleSave(); } }, m.description);
+  updateCount();
+
   return h('div', {},
     h('h2', {}, 'Monument'),
     field('Name', h('input', { type: 'text', value: m.name, oninput: (e) => { m.name = e.target.value; touch(); } })),
-    field('Description', h('textarea', { rows: 8, oninput: (e) => { m.description = e.target.value; scheduleSave(); } }, m.description)),
+    field('Description', h('div', {}, descriptionBox, descriptionCount)),
     locationFields(m),
     shapeFields(m, 'Shown on the tablet within this distance of the spot (metres)'),
     h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, 'Photos (shown in this order, as a slideshow). The caption is shown over the lower left corner of the photo.'),
