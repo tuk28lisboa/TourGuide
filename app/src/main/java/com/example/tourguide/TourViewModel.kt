@@ -118,7 +118,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                 delay(1000)
                 checkAds()
                 // While the app is on screen, look for newly published content every 10 minutes.
-                if (foreground && ++seconds % 600 == 0) { syncContent(); ensureTranslations() }
+                if (foreground && ++seconds % 600 == 0) { syncContent(); ensureTranslations(); prefetchCuratedTranslations() }
             }
         }
     }
@@ -156,6 +156,26 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         translateJob?.cancel()
         _state.update { it.copy(language = lang, translations = if (lang == Lang.EN) emptyMap() else translator.load(lang), i18nStatus = null) }
         ensureTranslations()
+    }
+
+    private var prefetchJob: Job? = null
+
+    /**
+     * Downloads the carefully made translations of EVERY language (small files), so that after an update the
+     * tablet only has to be online once, without anyone switching through the languages. Does nothing offline.
+     */
+    fun prefetchCuratedTranslations() {
+        if (prefetchJob?.isActive == true) return
+        prefetchJob = viewModelScope.launch {
+            val current = _state.value.language
+            var currentChanged = false
+            for (lang in Lang.entries) {
+                if (lang == Lang.EN) continue
+                val changed = withContext(Dispatchers.IO) { translator.fetchCurated(lang) }
+                if (changed && lang == current) currentChanged = true
+            }
+            if (currentChanged) _state.update { if (it.language == current) it.copy(translations = translator.load(current)) else it }
+        }
     }
 
     /** Translates descriptions and captions that have no translation yet into the chosen language (needs internet once per language). */
@@ -240,6 +260,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             }
             lastLocation?.let { evaluate(it) }
             ensureTranslations()
+            prefetchCuratedTranslations()
         }
     }
 
