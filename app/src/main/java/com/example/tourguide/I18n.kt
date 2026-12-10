@@ -14,7 +14,8 @@ enum class Lang(val code: String, val label: String, val mlKitCode: String?) {
     NL("nl", "Dutch", "nl"),
     ZH("zh", "Chinese", "zh"),
     JA("ja", "Japanese", "ja"),
-    KO("ko", "Korean", "ko");
+    KO("ko", "Korean", "ko"),
+    EL("el", "Greek", "el");
 
     companion object {
         fun fromCode(code: String?) = entries.firstOrNull { it.code == code } ?: EN
@@ -196,6 +197,23 @@ object UiStrings {
             "Updating content…" to "콘텐츠 업데이트 중…",
             "LANGUAGE" to "언어",
             LOOKING to "현재 위치를 찾는 중… 인터넷이 없으면 첫 GPS 위치 확인에 몇 분이 걸릴 수 있으며 하늘이 탁 트인 곳이 필요합니다."
+        ),
+        Lang.EL to mapOf(
+            "WHERE ARE WE?" to "ΠΟΥ ΒΡΙΣΚΟΜΑΣΤΕ;",
+            "ENJOYING THE TOUR?" to "ΣΑΣ ΑΡΕΣΕΙ Η ΞΕΝΑΓΗΣΗ;",
+            "DID YOU ENJOY THE TOUR?" to "ΣΑΣ ΑΡΕΣΕ Η ΞΕΝΑΓΗΣΗ;",
+            "MONUMENTS" to "ΜΝΗΜΕΙΑ",
+            "WHAT ARE WE LISTENING TO?" to "ΤΙ ΑΚΟΥΜΕ;",
+            "ALL SONGS, SHUFFLED" to "ΟΛΑ ΤΑ ΤΡΑΓΟΥΔΙΑ, ΤΥΧΑΙΑ ΣΕΙΡΑ",
+            "Getting the next song ready…" to "Προετοιμασία του επόμενου τραγουδιού…",
+            "If you enjoyed the tour" to "Αν σας άρεσε η ξενάγηση",
+            "Please leave me a review" to "Αφήστε μου μια κριτική",
+            "Go to" to "Μεταβείτε στο",
+            "Or scan the QR code" to "Ή σαρώστε τον κωδικό QR",
+            "No photos" to "Χωρίς φωτογραφίες",
+            "Updating content…" to "Ενημέρωση περιεχομένου…",
+            "LANGUAGE" to "ΓΛΩΣΣΑ",
+            LOOKING to "Αναζήτηση της τοποθεσίας σας… Χωρίς internet, η πρώτη εύρεση θέσης GPS μπορεί να διαρκέσει μερικά λεπτά και χρειάζεται καθαρή θέα προς τον ουρανό."
         )
     )
 }

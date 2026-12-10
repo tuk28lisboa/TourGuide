@@ -74,7 +74,7 @@ Besides copying a `content.zip` to the tablet, content can be published online a
 
 ## Languages
 
-The tour's original language is English: write monument descriptions and photo captions in English in the admin page. A faint button at the lower right of the main screen, showing the current language code (EN), opens a menu with English, Portuguese, Spanish, French, German, Italian, Dutch, Chinese, Japanese and Korean (the names are in English on purpose). Choosing one switches the whole app:
+The tour's original language is English: write monument descriptions and photo captions in English in the admin page. A faint button at the lower right of the main screen, showing the current language code (EN), opens a menu with English, Portuguese, Spanish, French, German, Italian, Dutch, Chinese, Japanese and Korean, Greek (the names are in English on purpose). Choosing one switches the whole app:
 
 - The app's own texts (titles, the review screen, messages) are translated by hand in `I18n.kt` (`UiStrings`). Edit them there if you want different wording.
 - Descriptions and photo captions are translated on the tablet by Google's offline translator (ML Kit). Each language needs a one-time download of about 30 MB while the tablet is online ("Downloading Portuguese..." and "Translating 3 of 12..." appear in the lower left corner). After that it works without internet, and translations are remembered, so each text is translated only once. When you publish new or changed texts, they are translated the next time the app has internet.
