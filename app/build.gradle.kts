@@ -12,8 +12,10 @@ android {
         applicationId = "com.example.tourguide"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // Every GitHub Actions build gets the next number automatically (the run number): 1.1, 1.2, 1.3 ...
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "1.$build"
     }
 
     // One fixed signing key for every build, so each new APK installs as an update over the old one.
