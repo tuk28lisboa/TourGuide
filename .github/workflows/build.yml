@@ -36,6 +36,8 @@ jobs:
             echo "No signing key set: using the temporary debug key."
           fi
       - name: Build APKs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         # Maven Central sometimes answers "429 Too Many Requests" to shared build machines, so try up to 3 times.
         run: |
           for i in 1 2 3; do

@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Live translator: listens to the guide, only while it is switched on. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Lets the app find content.zip in the Download folder. Android 11+ asks once, in Settings
          ("All files access"); older versions use the normal storage permission. -->
@@ -19,6 +21,12 @@
     <uses-feature
         android:name="android.hardware.location.gps"
         android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <application
         android:icon="@mipmap/ic_launcher"

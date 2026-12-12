@@ -34,6 +34,19 @@ class MainActivity : ComponentActivity() {
         askForAllFilesAccessIfNeeded()
     }
 
+    // The microphone is only asked for when the translator is switched on for the first time.
+    private val micRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) vm.setTranslator(true) else vm.reportTranslatorMessage("The translator needs permission to use the microphone")
+    }
+
+    private fun toggleTranslator() {
+        when {
+            vm.state.value.translatorOn -> vm.setTranslator(false)
+            granted(Manifest.permission.RECORD_AUDIO) -> vm.setTranslator(true)
+            else -> micRequest.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The tablet is used hands-on during a tour: never let the screen sleep.
@@ -47,7 +60,9 @@ class MainActivity : ComponentActivity() {
                     onClose = vm::closeScreen,
                     onTogglePause = vm::togglePause,
                     onSkip = vm::skip,
-                    onSelectLanguage = vm::setLanguage
+                    onSelectLanguage = vm::setLanguage,
+                    onToggleTranslator = ::toggleTranslator,
+                    onTranslatorSettings = vm::updateTranslatorSettings
                 )
             }
         }

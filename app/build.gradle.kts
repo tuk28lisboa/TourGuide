@@ -16,6 +16,9 @@ android {
         val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = build
         versionName = "1.$build"
+        // The translator's key comes from the GitHub secret ANTHROPIC_API_KEY while building (never from the repository).
+        val translatorKey = (System.getenv("ANTHROPIC_API_KEY") ?: "").trim().replace("\"", "")
+        buildConfigField("String", "ANTHROPIC_API_KEY", "\"$translatorKey\"")
     }
 
     // One fixed signing key for every build, so each new APK installs as an update over the old one.
@@ -55,6 +58,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

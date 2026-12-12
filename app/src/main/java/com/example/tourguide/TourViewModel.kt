@@ -57,7 +57,14 @@ data class TourState(
     /** Whether any song is on file (the music player button is hidden otherwise). */
     val hasSongs: Boolean = false,
     /** The current song (music player or location song) is paused by hand. */
-    val paused: Boolean = false
+    val paused: Boolean = false,
+    /** The live translator is listening to the guide (off by default). */
+    val translatorOn: Boolean = false,
+    val translator: TranslatorSettings = TranslatorSettings(),
+    /** The latest translated sentence, shown as subtitles (when switched on in the settings). */
+    val subtitle: String? = null,
+    /** A problem with the translator (no internet, no credit...), for the owner. */
+    val translatorMessage: String? = null
 )
 
 sealed interface Screen {
@@ -69,6 +76,8 @@ sealed interface Screen {
     data object MonumentList : Screen
     /** Menu to switch the language. */
     data object Language : Screen
+    /** Settings of the live translator. */
+    data object TranslatorSettingsScreen : Screen
     /** One monument picked from the list, shown regardless of location. */
     data class MonumentDetail(val monument: Monument) : Screen
     /** All songs in shuffle, with the "What are we listening to?" card almost full screen. */
@@ -117,6 +126,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             while (true) {
                 delay(1000)
                 checkAds()
+                updateTranslatorRest()
                 // While the app is on screen, look for newly published content every 10 minutes.
                 if (foreground && ++seconds % 600 == 0) { syncContent(); ensureTranslations(); prefetchCuratedTranslations() }
             }
@@ -141,7 +151,116 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---------------------------------------------------------------- language
+    // ------------------------------------------------------- live translator
+
+    // 1 = music at its normal volume; lower while a translation is spoken.
+    private var duck = 1f
+    private var duckJob: Job? = null
+    private var unduckJob: Job? = null
+
+    private val liveTranslator = LiveTranslator(
+        app, viewModelScope,
+        target = { _state.value.language },
+        settings = { _state.value.translator },
+        placeNames = { content.monuments.map { it.name } },
+        events = object : LiveTranslator.Events {
+            override fun subtitle(text: String?) { _state.update { it.copy(subtitle = text) } }
+            override fun speaking(on: Boolean) { onTranslationSpeaking(on) }
+            override fun problem(message: String?) { _state.update { it.copy(translatorMessage = message) } }
+        }
+    )
+
+    init {
+        val p = app.getSharedPreferences("tourguide", Context.MODE_PRIVATE)
+        val saved = TranslatorSettings(
+            subtitles = p.getBoolean("tr_subtitles", false),
+            musicVolume = p.getFloat("tr_music", 1f),
+            duckLevel = p.getFloat("tr_duck", 0.25f),
+            pauseMs = p.getInt("tr_pause", 1200),
+            sourcePortuguese = p.getBoolean("tr_pt", false)
+        )
+        _state.update { it.copy(translator = saved) }
+    }
+
+    /** The volume a song's own fade (0..1) is multiplied by: the music volume setting, lowered while a translation is spoken. */
+    private fun gain() = _state.value.translator.musicVolume * duck
+
+    /** Sets a song's volume from its fade level [v] (0..1), taking the music volume setting and the dip into account. */
+    private fun setVol(p: MediaPlayer, v: Float) {
+        val g = (v * gain()).coerceIn(0f, 1f)
+        p.setVolume(g, g)
+    }
+
+    /** A song that is playing steadily follows changes of the music volume or the dip at once. */
+    private fun applyGainNow() {
+        val p = player ?: return
+        if (!isPlayingSafe(p)) return
+        try { setVol(p, 1f) } catch (_: Exception) { }
+    }
+
+    private fun duckTo(target: Float) {
+        duckJob?.cancel()
+        duckJob = viewModelScope.launch {
+            val steps = 8
+            for (i in 0 until steps) {
+                duck += (target - duck) / (steps - i)
+                applyGainNow()
+                delay(40)
+            }
+            duck = target
+            applyGainNow()
+        }
+    }
+
+    private fun onTranslationSpeaking(on: Boolean) {
+        unduckJob?.cancel()
+        if (on) {
+            duckTo(_state.value.translator.duckLevel)
+        } else {
+            unduckJob = viewModelScope.launch {
+                delay(600) // stays low between two sentences that follow each other
+                duckTo(1f)
+            }
+        }
+    }
+
+    /** The microphone rests while a video ad runs (ads have their own sound). Songs do not stop the translator: the guide talks over the music. */
+    private fun updateTranslatorRest() {
+        if (!_state.value.translatorOn) return
+        liveTranslator.setSongPause(_state.value.screen is Screen.Ad)
+    }
+
+    fun setTranslator(on: Boolean) {
+        if (on == _state.value.translatorOn) return
+        _state.update { it.copy(translatorOn = on, subtitle = null, translatorMessage = null) }
+        if (on) {
+            if (!liveTranslator.start()) _state.update { it.copy(translatorOn = false) }
+        } else {
+            liveTranslator.stop()
+            unduckJob?.cancel()
+            duckTo(1f)
+        }
+    }
+
+    fun reportTranslatorMessage(message: String) {
+        _state.update { it.copy(translatorMessage = message) }
+    }
+
+    fun updateTranslatorSettings(s: TranslatorSettings) {
+        val old = _state.value.translator
+        getApplication<Application>().getSharedPreferences("tourguide", Context.MODE_PRIVATE).edit()
+            .putBoolean("tr_subtitles", s.subtitles)
+            .putFloat("tr_music", s.musicVolume)
+            .putFloat("tr_duck", s.duckLevel)
+            .putInt("tr_pause", s.pauseMs)
+            .putBoolean("tr_pt", s.sourcePortuguese)
+            .apply()
+        _state.update { it.copy(translator = s) }
+        applyGainNow()
+        if (old.sourcePortuguese != s.sourcePortuguese || old.pauseMs != s.pauseMs) liveTranslator.restart()
+    }
+
+    // --------------------------------------------------------------- language
 
     private val translator = ContentTranslator(app)
     private var translateJob: Job? = null
@@ -453,6 +572,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setForeground(value: Boolean) {
         foreground = value
+        liveTranslator.setBackground(!value)
     }
 
     /**
@@ -500,7 +620,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         if (playing) {
             for (i in FADE_STEPS - 1 downTo 0) {
                 val v = i / FADE_STEPS.toFloat()
-                try { p.setVolume(v, v) } catch (_: Exception) { return }
+                try { setVol(p, v) } catch (_: Exception) { return }
                 delay(FADE_STEP_MS)
             }
         }
@@ -524,7 +644,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             }
             for (i in 1..FADE_STEPS) {
                 val v = i / FADE_STEPS.toFloat()
-                try { p.setVolume(v, v) } catch (_: Exception) { return@launch }
+                try { setVol(p, v) } catch (_: Exception) { return@launch }
                 delay(FADE_STEP_MS)
             }
         }
@@ -618,6 +738,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                         .build()
                 )
                 mp.setDataSource(track.file.absolutePath)
+                setVol(mp, 1f)
                 mp.setOnPreparedListener {
                     shuffleFailures = 0
                     it.start()
@@ -682,7 +803,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                 if (isPlayingSafe(p)) {
                     for (i in LEAVE_FADE_STEPS - 1 downTo 0) {
                         val v = i / LEAVE_FADE_STEPS.toFloat()
-                        p.setVolume(v, v)
+                        setVol(p, v)
                         delay(FADE_STEP_MS)
                     }
                 }
@@ -721,7 +842,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                         .build()
                 )
                 mp.setDataSource(track.file.absolutePath)
-                if (fadeIn) mp.setVolume(0f, 0f)
+                if (fadeIn) mp.setVolume(0f, 0f) else setVol(mp, 1f)
                 mp.setOnPreparedListener {
                     // A song prepared during an ad waits for it.
                     if (!songHeld && !_state.value.paused) {
@@ -730,7 +851,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                             for (i in 1..LEAVE_FADE_STEPS) {
                                 if (player !== it) return@launch
                                 val v = i / LEAVE_FADE_STEPS.toFloat()
-                                try { it.setVolume(v, v) } catch (_: Exception) { return@launch }
+                                try { setVol(it, v) } catch (_: Exception) { return@launch }
                                 delay(FADE_STEP_MS)
                             }
                         }
@@ -815,6 +936,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        liveTranslator.stop()
         playJob?.cancel()
         stopPlayer()
         stopLocation()

@@ -36,6 +36,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
@@ -87,7 +90,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import coil.compose.AsyncImage
+import java.util.Locale
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -111,7 +116,9 @@ fun TourScreen(
     onClose: () -> Unit,
     onTogglePause: () -> Unit,
     onSkip: () -> Unit,
-    onSelectLanguage: (Lang) -> Unit
+    onSelectLanguage: (Lang) -> Unit,
+    onToggleTranslator: () -> Unit,
+    onTranslatorSettings: (TranslatorSettings) -> Unit
 ) {
     val i18n = remember(state.language, state.translations) { I18n(state.language, state.translations) }
     // The tablet's back key leaves any extra screen, like the close button does.
@@ -119,10 +126,11 @@ fun TourScreen(
     CompositionLocalProvider(LocalI18n provides i18n) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val screen = state.screen) {
-            Screen.Main -> MainScreen(state, onOpen, onTogglePause, onSkip)
+            Screen.Main -> MainScreen(state, onOpen, onTogglePause, onSkip, onToggleTranslator)
             Screen.EndOfTour -> EndOfTourScreen(onClose)
             Screen.MonumentList -> MonumentListScreen(state, onOpen, onClose)
             Screen.Language -> LanguageScreen(state.language, onSelectLanguage, onClose)
+            Screen.TranslatorSettingsScreen -> TranslatorSettingsScreen(state.translator, onTranslatorSettings, onClose)
             is Screen.MonumentDetail -> MonumentDetailScreen(screen.monument, state, onTogglePause, onSkip, onClose)
             Screen.Player -> PlayerScreen(state.nowPlaying, state.paused, onTogglePause, onSkip, onClose)
             is Screen.Ad -> AdScreen(screen.ad, onClose)
@@ -202,11 +210,11 @@ private fun FaintClose(onClose: () -> Unit, modifier: Modifier = Modifier, onDar
 // ---------------------------------------------------------------- main screen
 
 @Composable
-private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause: () -> Unit, onSkip: () -> Unit) {
+private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause: () -> Unit, onSkip: () -> Unit, onToggleTranslator: () -> Unit) {
     // Outside every monument's circle (and we know where we are): ask for a review instead.
     val density = LocalDensity.current
     var cardHeight by remember { mutableStateOf(0.dp) }
-    val cardClearance = cardClearanceFor(state.nowPlaying != null, cardHeight)
+    val cardClearance = cardClearanceFor(state.cardShown(), cardHeight)
     val showReview = state.loaded && state.hasContent && state.locationAllowed &&
         state.hasFix && state.monument == null
     Box(Modifier.fillMaxSize()) {
@@ -230,7 +238,7 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
             }
         }
 
-        (state.syncStatus?.let { tr("Updating content…") + " " + it } ?: state.i18nStatus)?.let {
+        (state.syncStatus?.let { tr("Updating content…") + " " + it } ?: state.i18nStatus ?: state.translatorMessage)?.let {
             Text(
                 it,
                 Modifier.align(Alignment.BottomStart).padding(12.dp)
@@ -239,12 +247,10 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
                 color = Amber, fontSize = 14.sp
             )
         }
-        state.nowPlaying?.let {
-            // Sits above the faint buttons, which take the very corner.
-            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = CARD_BOTTOM).onSizeChanged { size -> cardHeight = with(density) { size.height.toDp() } })
-        }
+                    // Sits above the faint buttons, which take the very corner.
+        InfoCard(state, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = CARD_BOTTOM).onSizeChanged { size -> cardHeight = with(density) { size.height.toDp() } })
         if (state.hasContent) {
-            FaintButtons(state.hasSongs, state.nowPlaying != null, state.paused, state.language, onOpen, onTogglePause, onSkip, Modifier.align(Alignment.BottomEnd).padding(8.dp))
+            FaintButtons(state.hasSongs, state.nowPlaying != null, state.paused, state.language, state.translatorOn, onOpen, onTogglePause, onSkip, onToggleTranslator, Modifier.align(Alignment.BottomEnd).padding(8.dp))
         }
     }
 }
@@ -252,11 +258,18 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
 /** Three nearly invisible buttons: end-of-tour review, monument list, music player. */
 @Composable
 private fun FaintButtons(
-    showPlayer: Boolean, songPlaying: Boolean, paused: Boolean, language: Lang,
-    onOpen: (Screen) -> Unit, onTogglePause: () -> Unit, onSkip: () -> Unit, modifier: Modifier
+    showPlayer: Boolean, songPlaying: Boolean, paused: Boolean, language: Lang, translatorOn: Boolean,
+    onOpen: (Screen) -> Unit, onTogglePause: () -> Unit, onSkip: () -> Unit, onToggleTranslator: () -> Unit, modifier: Modifier
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (songPlaying) PauseSkip(paused, onTogglePause, onSkip)
+        // The microphone button: dim while the translator is off, clearly visible while it listens.
+        if (translatorOn) {
+            FaintButton("\uD83C\uDF99\uFE0E", "Translator is on: tap to switch off", TramRed.copy(alpha = 0.55f), Color.White.copy(alpha = 0.9f), onToggleTranslator)
+        } else {
+            FaintButton("\uD83C\uDF99\uFE0E", "Translator is off: tap to switch on", onClick = onToggleTranslator)
+        }
+        FaintButton("\u2699\uFE0E", "Translator settings") { onOpen(Screen.TranslatorSettingsScreen) }
         FaintButton(language.code.uppercase(), "Language") { onOpen(Screen.Language) }
         FaintButton("★", "Review request") { onOpen(Screen.EndOfTour) }
         FaintButton("≡", "Monument list") { onOpen(Screen.MonumentList) }
@@ -423,17 +436,15 @@ private fun MonumentDetailScreen(
 ) {
     val density = LocalDensity.current
     var cardHeight by remember { mutableStateOf(0.dp) }
-    val cardClearance = cardClearanceFor(state.nowPlaying != null, cardHeight)
+    val cardClearance = cardClearanceFor(state.cardShown(), cardHeight)
     Box(Modifier.fillMaxSize()) {
         Frame("WHERE ARE WE?", bottomPadding = 56.dp, tight = true) {
             key(monument.id) {
                 MonumentView(monument, cardClearance)
             }
         }
-        state.nowPlaying?.let {
-            // Above the faint close button, which takes the very corner.
-            NowPlayingCard(it, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = CARD_BOTTOM).onSizeChanged { size -> cardHeight = with(density) { size.height.toDp() } })
-        }
+                    // Above the faint close button, which takes the very corner.
+        InfoCard(state, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = CARD_BOTTOM).onSizeChanged { size -> cardHeight = with(density) { size.height.toDp() } })
         Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (state.nowPlaying != null) PauseSkip(state.paused, onTogglePause, onSkip)
             FaintClose(onClose)
@@ -1026,6 +1037,96 @@ private fun NowPlayingCard(nowPlaying: NowPlaying, modifier: Modifier) {
                 }
             }
         }
+    }
+}
+
+
+/** Subtitles: the translated sentence, on the same notice plate as the song card, which it replaces while subtitles are on. */
+@Composable
+private fun SubtitleCard(text: String, modifier: Modifier) {
+    val plate = RoundedCornerShape(8.dp)
+    Box(
+        modifier
+            .widthIn(max = 420.dp)
+            .clip(plate)
+            .background(Paper)
+            .border(3.dp, Ink, plate)
+            .drawBehind { drawScrews(inset = 8.dp, radius = 4.dp) }
+            .padding(horizontal = 22.dp, vertical = 14.dp)
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 22.sp, lineHeight = 28.sp),
+            fontWeight = FontWeight.Medium,
+            color = Ink,
+            maxLines = 7,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+private fun TourState.subtitleMode() = translatorOn && translator.subtitles
+
+/** Whether the corner card (song or subtitles) is on screen, so the text keeps clear of it. */
+private fun TourState.cardShown() = if (subtitleMode()) subtitle != null else nowPlaying != null
+
+/** The corner card: the subtitles while they are switched on (the song card steps aside), otherwise the song that is playing. */
+@Composable
+private fun InfoCard(state: TourState, modifier: Modifier) {
+    if (state.subtitleMode()) {
+        state.subtitle?.let { SubtitleCard(it, modifier) }
+    } else {
+        state.nowPlaying?.let { NowPlayingCard(it, modifier) }
+    }
+}
+
+/** Settings of the live translator: subtitles, the guide's language, music volume and dip, and the pause that ends a sentence. */
+@Composable
+private fun TranslatorSettingsScreen(settings: TranslatorSettings, onChange: (TranslatorSettings) -> Unit, onClose: () -> Unit) {
+    val row = RoundedCornerShape(8.dp)
+    val sliderColors = SliderDefaults.colors(
+        thumbColor = TramRed, activeTrackColor = TramRed, inactiveTrackColor = Ink.copy(alpha = 0.2f)
+    )
+    @Composable
+    fun Line(title: String, value: String, content: @Composable () -> Unit) {
+        Column(
+            Modifier.fillMaxWidth().clip(row).background(Paper).border(2.dp, Ink, row).padding(horizontal = 20.dp, vertical = 12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f), fontFamily = rememberTitleFont(), fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink)
+                if (value.isNotEmpty()) Text(value, fontSize = 20.sp, color = Ink)
+            }
+            content()
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        Frame("TRANSLATOR", bottomPadding = 0.dp) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 72.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Line("SUBTITLES", if (settings.subtitles) "ON" else "OFF") {
+                    Switch(settings.subtitles, { onChange(settings.copy(subtitles = it)) })
+                }
+                Line("THE GUIDE SPEAKS", if (settings.sourcePortuguese) "PORTUGUESE" else "ENGLISH") {
+                    Switch(settings.sourcePortuguese, { onChange(settings.copy(sourcePortuguese = it)) })
+                }
+                Line("MUSIC VOLUME", "${(settings.musicVolume * 100).roundToInt()}%") {
+                    Slider(settings.musicVolume, { onChange(settings.copy(musicVolume = it)) }, valueRange = 0f..1f, colors = sliderColors)
+                }
+                Line("MUSIC WHILE TRANSLATING", "${(settings.duckLevel * 100).roundToInt()}%") {
+                    Slider(settings.duckLevel, { onChange(settings.copy(duckLevel = it)) }, valueRange = 0f..1f, colors = sliderColors)
+                }
+                Line("PAUSE THAT ENDS A SENTENCE", String.format(Locale.US, "%.1f s", settings.pauseMs / 1000f)) {
+                    Slider(
+                        settings.pauseMs / 1000f,
+                        { onChange(settings.copy(pauseMs = (it * 10).roundToInt() * 100)) },
+                        valueRange = 0.5f..3f, colors = sliderColors
+                    )
+                }
+            }
+        }
+        FaintClose(onClose, Modifier.align(Alignment.BottomEnd).padding(8.dp))
     }
 }
 
