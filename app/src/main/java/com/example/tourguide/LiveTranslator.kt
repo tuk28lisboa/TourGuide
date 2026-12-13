@@ -35,6 +35,8 @@ data class TranslatorSettings(
     val subtitles: Boolean = false,
     /** Volume of the music, 0..1. */
     val musicVolume: Float = 1f,
+    /** Volume of the spoken translation, 0..1 (1 = the loudest the voice engine can speak). */
+    val voiceVolume: Float = 1f,
     /** How loud the music is while a translation is spoken, as a fraction of its normal volume. */
     val duckLevel: Float = 0.25f,
     /** How long a pause must last to count as the end of a sentence. */
@@ -63,6 +65,8 @@ class LiveTranslator(
         fun speaking(on: Boolean)
         /** Something is wrong (shown to the owner); null clears the message. */
         fun problem(message: String?)
+        /** Tokens used by one translation, for the cost counter. */
+        fun usage(inputTokens: Int, outputTokens: Int)
     }
 
     private class ApiProblem(message: String) : Exception(message)
@@ -304,7 +308,8 @@ class LiveTranslator(
             Translate the guide's sentence into ${target.label} in a natural spoken style, as concise as the original.
             Keep Portuguese names of monuments, streets, neighbourhoods, people and dishes in Portuguese; do not translate or transliterate them into other words. If the guide explains what a name means, translate that explanation.
             Reply with ONLY the translation: no quotes, notes, emojis or markdown. If the text is meaningless noise, reply with nothing.
-            Known places: $places
+            If the guide says a place's Portuguese name and also gives its English name (for example "Panteão Nacional, also known as the National Pantheon"), keep the Portuguese name as it is and translate only the English name.
+            Known places and words (an entry may have "= what it means" after it: keep the Portuguese word as written, and use the meaning when the guide explains it): $places
         """.trimIndent()
         val user = buildString {
             if (before.isNotEmpty()) {
@@ -343,7 +348,9 @@ class LiveTranslator(
                     }
                 )
             }
-            val content = JSONObject(response).optJSONArray("content") ?: return ""
+            val json = JSONObject(response)
+            json.optJSONObject("usage")?.let { events.usage(it.optInt("input_tokens"), it.optInt("output_tokens")) }
+            val content = json.optJSONArray("content") ?: return ""
             val out = StringBuilder()
             for (i in 0 until content.length()) {
                 val part = content.optJSONObject(i) ?: continue
@@ -385,7 +392,10 @@ class LiveTranslator(
                         override fun onError(utteranceId: String?, errorCode: Int) { if (cont.isActive) cont.resume(Unit) }
                     })
                     cont.invokeOnCancellation { try { t.stop() } catch (_: Exception) { } }
-                    t.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+                    val params = Bundle().apply {
+                        putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings().voiceVolume.coerceIn(0.05f, 1f))
+                    }
+                    t.speak(text, TextToSpeech.QUEUE_FLUSH, params, UUID.randomUUID().toString())
                 }
             }
             if (done == null) try { t.stop() } catch (_: Exception) { }

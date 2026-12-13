@@ -89,12 +89,21 @@
     <button id="btn-import">Open existing content.zip…</button>
     <input id="file-import" type="file" accept=".zip" hidden>
     <button id="btn-export">Export content.zip</button>
+    <button id="btn-glossary" title="Words and names for the live translator">Glossary</button>
     <button id="btn-load">Load published</button>
     <button id="btn-publish" class="primary">Publish to tablet</button>
     <button id="btn-settings" title="Settings" aria-label="Settings">⚙</button>
   </div>
 </header>
 <div id="banner" hidden></div>
+<dialog id="glossary">
+  <form method="dialog">
+    <h2 style="margin-top:0">Glossary for the live translator</h2>
+    <p class="hint">One word or name per line. The translator keeps it in Portuguese exactly as written. Optionally add what it means after an equals sign, for when you explain it: <em>Sé = the cathedral</em>. Monument names are already known, so only add other names (streets, dishes, people, places). The translator is told to translate the English name when you say both, for example "Panteão Nacional, also known as the National Pantheon" keeps "Panteão Nacional" and translates "National Pantheon". The glossary goes to the tablet when you publish.</p>
+    <textarea id="glossary-text" rows="14" style="width:100%" placeholder="Rua Augusta&#10;Pastel de nata&#10;Alfama = the old Moorish quarter"></textarea>
+    <p style="text-align:right"><button value="cancel">Cancel</button> <button id="glossary-save" value="ok" class="primary">Save</button></p>
+  </form>
+</dialog>
 <dialog id="settings">
   <form method="dialog">
     <h2 style="margin-top:0">Settings</h2>
@@ -122,6 +131,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="id3.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

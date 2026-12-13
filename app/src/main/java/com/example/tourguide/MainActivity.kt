@@ -62,7 +62,8 @@ class MainActivity : ComponentActivity() {
                     onSkip = vm::skip,
                     onSelectLanguage = vm::setLanguage,
                     onToggleTranslator = ::toggleTranslator,
-                    onTranslatorSettings = vm::updateTranslatorSettings
+                    onTranslatorSettings = vm::updateTranslatorSettings,
+                    onResetTranslatorUsage = vm::resetTranslatorUsage
                 )
             }
         }

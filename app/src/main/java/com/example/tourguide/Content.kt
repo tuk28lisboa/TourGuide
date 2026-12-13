@@ -56,7 +56,9 @@ data class VideoAd(
 data class Content(
     val monuments: List<Monument>,
     val audioTriggers: List<AudioTrigger>,
-    val videoAds: List<VideoAd> = emptyList()
+    val videoAds: List<VideoAd> = emptyList(),
+    /** Extra words for the live translator (Portuguese names to keep as they are), one per entry, optionally "word = what it means". */
+    val glossary: List<String> = emptyList()
 ) {
     companion object {
         val EMPTY = Content(emptyList(), emptyList(), emptyList())
@@ -267,7 +269,15 @@ object ContentRepository {
                     )
                 }
             }
-            Content(monuments, triggers, ads)
+            val glossary = ArrayList<String>()
+            val glossaryArr = root.optJSONArray("glossary")
+            if (glossaryArr != null) {
+                for (i in 0 until glossaryArr.length()) {
+                    val line = glossaryArr.optString(i).trim()
+                    if (line.isNotEmpty()) glossary.add(line)
+                }
+            }
+            Content(monuments, triggers, ads, glossary)
         } catch (e: Exception) {
             Log.w(TAG, "Could not read content.json", e)
             Content.EMPTY

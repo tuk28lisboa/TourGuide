@@ -63,3 +63,8 @@ jobs:
           gh release create "$TAG" out/*.apk \
             --title "TourGuide 1.${GITHUB_RUN_NUMBER} ($(date -u +'%Y-%m-%d %H:%M') UTC)" \
             --notes "TourGuide-1.${GITHUB_RUN_NUMBER}.apk is the normal (smaller) app. TourGuide-1.${GITHUB_RUN_NUMBER}-fallback-full-size.apk is the same app without size reduction, to use if the small one has problems. Built from commit ${GITHUB_SHA::7}."
+      - name: Delete old releases (keep the latest 10)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 200 --json tagName --jq '.[10:][].tagName' | xargs -r -n1 gh release delete --cleanup-tag --yes

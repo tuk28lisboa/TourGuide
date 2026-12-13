@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -64,7 +65,10 @@ data class TourState(
     /** The latest translated sentence, shown as subtitles (when switched on in the settings). */
     val subtitle: String? = null,
     /** A problem with the translator (no internet, no credit...), for the owner. */
-    val translatorMessage: String? = null
+    val translatorMessage: String? = null,
+    /** Tokens the translator has used since the counter was last reset (for the cost estimate). */
+    val usageInput: Long = 0,
+    val usageOutput: Long = 0
 )
 
 sealed interface Screen {
@@ -162,11 +166,12 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         app, viewModelScope,
         target = { _state.value.language },
         settings = { _state.value.translator },
-        placeNames = { content.monuments.map { it.name } },
+        placeNames = { content.monuments.map { it.name } + content.glossary },
         events = object : LiveTranslator.Events {
             override fun subtitle(text: String?) { _state.update { it.copy(subtitle = text) } }
             override fun speaking(on: Boolean) { onTranslationSpeaking(on) }
             override fun problem(message: String?) { _state.update { it.copy(translatorMessage = message) } }
+            override fun usage(inputTokens: Int, outputTokens: Int) { addTranslatorUsage(inputTokens, outputTokens) }
         }
     )
 
@@ -175,11 +180,24 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         val saved = TranslatorSettings(
             subtitles = p.getBoolean("tr_subtitles", false),
             musicVolume = p.getFloat("tr_music", 1f),
+            voiceVolume = p.getFloat("tr_voice", 1f),
             duckLevel = p.getFloat("tr_duck", 0.25f),
             pauseMs = p.getInt("tr_pause", 1200),
             sourcePortuguese = p.getBoolean("tr_pt", false)
         )
-        _state.update { it.copy(translator = saved) }
+        _state.update { it.copy(translator = saved, usageInput = p.getLong("tr_in", 0L), usageOutput = p.getLong("tr_out", 0L)) }
+    }
+
+    private fun addTranslatorUsage(input: Int, output: Int) {
+        val s = _state.updateAndGet { it.copy(usageInput = it.usageInput + input, usageOutput = it.usageOutput + output) }
+        getApplication<Application>().getSharedPreferences("tourguide", Context.MODE_PRIVATE).edit()
+            .putLong("tr_in", s.usageInput).putLong("tr_out", s.usageOutput).apply()
+    }
+
+    fun resetTranslatorUsage() {
+        _state.update { it.copy(usageInput = 0, usageOutput = 0) }
+        getApplication<Application>().getSharedPreferences("tourguide", Context.MODE_PRIVATE).edit()
+            .putLong("tr_in", 0L).putLong("tr_out", 0L).apply()
     }
 
     /** The volume a song's own fade (0..1) is multiplied by: the music volume setting, lowered while a translation is spoken. */
@@ -251,6 +269,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         getApplication<Application>().getSharedPreferences("tourguide", Context.MODE_PRIVATE).edit()
             .putBoolean("tr_subtitles", s.subtitles)
             .putFloat("tr_music", s.musicVolume)
+            .putFloat("tr_voice", s.voiceVolume)
             .putFloat("tr_duck", s.duckLevel)
             .putInt("tr_pause", s.pauseMs)
             .putBoolean("tr_pt", s.sourcePortuguese)

@@ -118,7 +118,8 @@ fun TourScreen(
     onSkip: () -> Unit,
     onSelectLanguage: (Lang) -> Unit,
     onToggleTranslator: () -> Unit,
-    onTranslatorSettings: (TranslatorSettings) -> Unit
+    onTranslatorSettings: (TranslatorSettings) -> Unit,
+    onResetTranslatorUsage: () -> Unit
 ) {
     val i18n = remember(state.language, state.translations) { I18n(state.language, state.translations) }
     // The tablet's back key leaves any extra screen, like the close button does.
@@ -130,7 +131,7 @@ fun TourScreen(
             Screen.EndOfTour -> EndOfTourScreen(onClose)
             Screen.MonumentList -> MonumentListScreen(state, onOpen, onClose)
             Screen.Language -> LanguageScreen(state.language, onSelectLanguage, onClose)
-            Screen.TranslatorSettingsScreen -> TranslatorSettingsScreen(state.translator, onTranslatorSettings, onClose)
+            Screen.TranslatorSettingsScreen -> TranslatorSettingsScreen(state.translator, state.usageInput, state.usageOutput, onTranslatorSettings, onResetTranslatorUsage, onClose)
             is Screen.MonumentDetail -> MonumentDetailScreen(screen.monument, state, onTogglePause, onSkip, onClose)
             Screen.Player -> PlayerScreen(state.nowPlaying, state.paused, onTogglePause, onSkip, onClose)
             is Screen.Ad -> AdScreen(screen.ad, onClose)
@@ -1082,7 +1083,10 @@ private fun InfoCard(state: TourState, modifier: Modifier) {
 
 /** Settings of the live translator: subtitles, the guide's language, music volume and dip, and the pause that ends a sentence. */
 @Composable
-private fun TranslatorSettingsScreen(settings: TranslatorSettings, onChange: (TranslatorSettings) -> Unit, onClose: () -> Unit) {
+private fun TranslatorSettingsScreen(
+    settings: TranslatorSettings, usageInput: Long, usageOutput: Long,
+    onChange: (TranslatorSettings) -> Unit, onResetUsage: () -> Unit, onClose: () -> Unit
+) {
     val row = RoundedCornerShape(8.dp)
     val sliderColors = SliderDefaults.colors(
         thumbColor = TramRed, activeTrackColor = TramRed, inactiveTrackColor = Ink.copy(alpha = 0.2f)
@@ -1114,8 +1118,27 @@ private fun TranslatorSettingsScreen(settings: TranslatorSettings, onChange: (Tr
                 Line("MUSIC VOLUME", "${(settings.musicVolume * 100).roundToInt()}%") {
                     Slider(settings.musicVolume, { onChange(settings.copy(musicVolume = it)) }, valueRange = 0f..1f, colors = sliderColors)
                 }
-                Line("MUSIC WHILE TRANSLATING", "${(settings.duckLevel * 100).roundToInt()}%") {
+                Line("VOICE VOLUME", "${(settings.voiceVolume * 100).roundToInt()}%") {
+                    Slider(settings.voiceVolume, { onChange(settings.copy(voiceVolume = it)) }, valueRange = 0.05f..1f, colors = sliderColors)
+                }
+                Line("MUSIC LEVEL WHILE THE VOICE SPEAKS", "${(settings.duckLevel * 100).roundToInt()}%") {
                     Slider(settings.duckLevel, { onChange(settings.copy(duckLevel = it)) }, valueRange = 0f..1f, colors = sliderColors)
+                }
+                // Claude Haiku 5.5 list price: $0.10 per million tokens in, $0.50 per million out. Speech recognition and the voice are free.
+                val cost = usageInput * 0.10 / 1_000_000 + usageOutput * 0.50 / 1_000_000
+                Line("TRANSLATION COST SO FAR", String.format(Locale.US, "about \$%.2f", cost)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            String.format(Locale.US, "%,d tokens in, %,d out", usageInput, usageOutput),
+                            Modifier.weight(1f), fontSize = 16.sp, color = Ink.copy(alpha = 0.7f)
+                        )
+                        Text(
+                            "RESET",
+                            Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onResetUsage)
+                                .background(TramYellow).padding(horizontal = 14.dp, vertical = 6.dp),
+                            fontFamily = rememberTitleFont(), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Ink
+                        )
+                    }
                 }
                 Line("PAUSE THAT ENDS A SENTENCE", String.format(Locale.US, "%.1f s", settings.pauseMs / 1000f)) {
                     Slider(

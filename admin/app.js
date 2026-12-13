@@ -63,7 +63,12 @@ async function blobOf(item, type) {
 // monument: { id, name, description, lat, lng, photos: [{ id, blob | remote, caption }] }   (remote = path of an already published file)
 // audio:    { id, tracks: [{ id, name (original file name), blob }], lat, lng, radius }  (tracks play in order)
 // video:    { id, name (original file name), blob, every (minutes) }  (a video ad that plays on a timer, wherever the tablet is)
-const state = { monuments: [], audio: [], videos: [], sel: null };
+const state = { monuments: [], audio: [], videos: [], sel: null, glossary: '' };
+
+// The glossary for the live translator: one word or name per line, optionally "word = what it means".
+function glossaryList() {
+  return (state.glossary || '').split('\n').map((l) => l.trim().slice(0, 160)).filter(Boolean).slice(0, 300);
+}
 const meta = new Map(); // track id -> { title, artist, year, cover } read from the mp3's ID3 tags
 
 const isSel = (type, id) => !!state.sel && state.sel.type === type && state.sel.id === id;
@@ -146,7 +151,7 @@ function scheduleSave() {
 async function saveLocal() {
   try {
     const db = await idb();
-    db.transaction('kv', 'readwrite').objectStore('kv').put({ monuments: state.monuments, audio: state.audio, videos: state.videos }, 'state');
+    db.transaction('kv', 'readwrite').objectStore('kv').put({ monuments: state.monuments, audio: state.audio, videos: state.videos, glossary: state.glossary }, 'state');
   } catch (e) { console.warn('Could not autosave in this browser', e); }
 }
 
@@ -158,7 +163,7 @@ async function loadLocal() {
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error);
     });
-    if (data) { state.monuments = data.monuments || []; state.audio = (data.audio || []).map(normalizeAudio); state.videos = (data.videos || []).map(normalizeVideo); }
+    if (data) { state.glossary = data.glossary || ''; state.monuments = data.monuments || []; state.audio = (data.audio || []).map(normalizeAudio); state.videos = (data.videos || []).map(normalizeVideo); }
   } catch (e) { console.warn('No saved work found', e); }
   await Promise.all(state.audio.flatMap((a) => a.tracks.map(loadMeta)));
 }
@@ -612,7 +617,7 @@ async function exportPack() {
     zip.file(path, v.blob);
     return { id: v.id, file: path, everyMinutes: v.every };
   });
-  zip.file('content.json', JSON.stringify({ version: 1, monuments, audioTriggers, videoAds }, null, 2));
+  zip.file('content.json', JSON.stringify({ version: 1, monuments, audioTriggers, videoAds, glossary: glossaryList() }, null, 2));
 
   // Photos, mp3s and videos are already compressed, so just store them.
   const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
@@ -632,6 +637,7 @@ async function importPack(file) {
     const jsonEntry = zip.file('content.json');
     if (!jsonEntry) throw new Error('content.json not found in this zip');
     const data = JSON.parse(await jsonEntry.async('string'));
+    state.glossary = (data.glossary || []).join('\n');
 
     const monuments = [];
     for (const m of data.monuments || []) {
@@ -763,7 +769,7 @@ async function buildPublishPlan() {
   for (const v of state.videos) {
     videoAds.push({ id: v.id, file: await put(v, videoExt(v)), everyMinutes: v.every, name: v.name });
   }
-  return { manifest: { version: 2, monuments, audioTriggers, videoAds }, uploads };
+  return { manifest: { version: 2, monuments, audioTriggers, videoAds, glossary: glossaryList() }, uploads };
 }
 
 let publishing = false;
@@ -845,6 +851,7 @@ async function loadPublished() {
     if (r.status === 404) throw new Error('nothing has been published yet');
     if (!r.ok) throw new Error('GitHub said ' + r.status);
     const data = JSON.parse(await r.text());
+    state.glossary = (data.glossary || []).join('\n');
     state.monuments = (data.monuments || []).map((m) => ({
       id: m.id, name: m.name || '', description: m.description || '', lat: m.latitude, lng: m.longitude,
       radius: m.radiusMeters > 0 ? m.radiusMeters : 50, area: importArea(m),
@@ -931,6 +938,14 @@ function openSettings() {
   $('#set-test').addEventListener('click', testConnection);
   $('#btn-load').addEventListener('click', loadPublished);
   $('#btn-settings').addEventListener('click', openSettings);
+  $('#btn-glossary').addEventListener('click', () => {
+    $('#glossary-text').value = state.glossary || '';
+    $('#glossary').showModal();
+  });
+  $('#glossary-save').addEventListener('click', () => {
+    state.glossary = $('#glossary-text').value;
+    scheduleSave();
+  });
   $('#set-save').addEventListener('click', () => {
     store.set('repo', $('#set-repo').value.trim() || 'tuk28lisboa/tourguide');
     store.set('token', $('#set-token').value.trim());
