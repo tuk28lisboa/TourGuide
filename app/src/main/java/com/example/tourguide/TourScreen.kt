@@ -131,7 +131,7 @@ fun TourScreen(
             Screen.EndOfTour -> EndOfTourScreen(onClose)
             Screen.MonumentList -> MonumentListScreen(state, onOpen, onClose)
             Screen.Language -> LanguageScreen(state.language, onSelectLanguage, onClose)
-            Screen.TranslatorSettingsScreen -> TranslatorSettingsScreen(state.translator, state.usageInput, state.usageOutput, onTranslatorSettings, onResetTranslatorUsage, onClose)
+            Screen.TranslatorSettingsScreen -> TranslatorSettingsScreen(state.translator, state.usageInput, state.usageOutput, state.language, { onOpen(Screen.Language) }, onTranslatorSettings, onResetTranslatorUsage, onClose)
             is Screen.MonumentDetail -> MonumentDetailScreen(screen.monument, state, onTogglePause, onSkip, onClose)
             Screen.Player -> PlayerScreen(state.nowPlaying, state.paused, onTogglePause, onSkip, onClose)
             is Screen.Ad -> AdScreen(screen.ad, onClose)
@@ -251,7 +251,7 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
                     // Sits above the faint buttons, which take the very corner.
         InfoCard(state, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = CARD_BOTTOM).onSizeChanged { size -> cardHeight = with(density) { size.height.toDp() } })
         if (state.hasContent) {
-            FaintButtons(state.hasSongs, state.nowPlaying != null, state.paused, state.language, state.translatorOn, onOpen, onTogglePause, onSkip, onToggleTranslator, Modifier.align(Alignment.BottomEnd).padding(8.dp))
+            FaintButtons(state.hasSongs, state.nowPlaying != null, state.paused, state.translatorOn, onOpen, onTogglePause, onSkip, onToggleTranslator, Modifier.align(Alignment.BottomEnd).padding(8.dp))
         }
     }
 }
@@ -259,19 +259,18 @@ private fun MainScreen(state: TourState, onOpen: (Screen) -> Unit, onTogglePause
 /** Three nearly invisible buttons: end-of-tour review, monument list, music player. */
 @Composable
 private fun FaintButtons(
-    showPlayer: Boolean, songPlaying: Boolean, paused: Boolean, language: Lang, translatorOn: Boolean,
+    showPlayer: Boolean, songPlaying: Boolean, paused: Boolean, translatorOn: Boolean,
     onOpen: (Screen) -> Unit, onTogglePause: () -> Unit, onSkip: () -> Unit, onToggleTranslator: () -> Unit, modifier: Modifier
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (songPlaying) PauseSkip(paused, onTogglePause, onSkip)
         // The microphone button: dim while the translator is off, clearly visible while it listens.
         if (translatorOn) {
-            FaintButton("\uD83C\uDF99\uFE0E", "Translator is on: tap to switch off", TramRed.copy(alpha = 0.55f), Color.White.copy(alpha = 0.9f), onToggleTranslator)
+            FaintButton("\u25CF", "Translator is on: tap to switch off", TramRed.copy(alpha = 0.55f), Color.White.copy(alpha = 0.9f), onToggleTranslator)
         } else {
-            FaintButton("\uD83C\uDF99\uFE0E", "Translator is off: tap to switch on", onClick = onToggleTranslator)
+            FaintButton("\u25CB", "Translator is off: tap to switch on", onClick = onToggleTranslator)
         }
-        FaintButton("\u2699\uFE0E", "Translator settings") { onOpen(Screen.TranslatorSettingsScreen) }
-        FaintButton(language.code.uppercase(), "Language") { onOpen(Screen.Language) }
+        FaintButton("\u2699\uFE0E", "Settings") { onOpen(Screen.TranslatorSettingsScreen) }
         FaintButton("★", "Review request") { onOpen(Screen.EndOfTour) }
         FaintButton("≡", "Monument list") { onOpen(Screen.MonumentList) }
         if (showPlayer) FaintButton("♪", "Music player") { onOpen(Screen.Player) }
@@ -1084,7 +1083,7 @@ private fun InfoCard(state: TourState, modifier: Modifier) {
 /** Settings of the live translator: subtitles, the guide's language, music volume and dip, and the pause that ends a sentence. */
 @Composable
 private fun TranslatorSettingsScreen(
-    settings: TranslatorSettings, usageInput: Long, usageOutput: Long,
+    settings: TranslatorSettings, usageInput: Long, usageOutput: Long, language: Lang, onOpenLanguage: () -> Unit,
     onChange: (TranslatorSettings) -> Unit, onResetUsage: () -> Unit, onClose: () -> Unit
 ) {
     val row = RoundedCornerShape(8.dp)
@@ -1092,9 +1091,11 @@ private fun TranslatorSettingsScreen(
         thumbColor = TramRed, activeTrackColor = TramRed, inactiveTrackColor = Ink.copy(alpha = 0.2f)
     )
     @Composable
-    fun Line(title: String, value: String, content: @Composable () -> Unit) {
+    fun Line(title: String, value: String, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
         Column(
-            Modifier.fillMaxWidth().clip(row).background(Paper).border(2.dp, Ink, row).padding(horizontal = 20.dp, vertical = 12.dp)
+            Modifier.fillMaxWidth().clip(row)
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .background(Paper).border(2.dp, Ink, row).padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f), fontFamily = rememberTitleFont(), fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Ink)
@@ -1104,25 +1105,39 @@ private fun TranslatorSettingsScreen(
         }
     }
     Box(Modifier.fillMaxSize()) {
-        Frame("TRANSLATOR", bottomPadding = 0.dp) {
+        Frame("SETTINGS", bottomPadding = 0.dp) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 72.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                Line("LANGUAGE", language.label.uppercase() + "  \u203A", onClick = onOpenLanguage) { }
+                Line("SUN MODE (HIGH CONTRAST)", if (settings.sunMode) "ON" else "OFF") {
+                    Switch(settings.sunMode, { onChange(settings.copy(sunMode = it)) })
+                }
                 Line("SUBTITLES", if (settings.subtitles) "ON" else "OFF") {
                     Switch(settings.subtitles, { onChange(settings.copy(subtitles = it)) })
                 }
                 Line("THE GUIDE SPEAKS", if (settings.sourcePortuguese) "PORTUGUESE" else "ENGLISH") {
                     Switch(settings.sourcePortuguese, { onChange(settings.copy(sourcePortuguese = it)) })
                 }
-                Line("MUSIC VOLUME", "${(settings.musicVolume * 100).roundToInt()}%") {
+                Line("TOUR SONGS VOLUME (BY LOCATION)", "${(settings.musicVolume * 100).roundToInt()}%") {
                     Slider(settings.musicVolume, { onChange(settings.copy(musicVolume = it)) }, valueRange = 0f..1f, colors = sliderColors)
+                }
+                Line("MUSIC PLAYER VOLUME (NOTE BUTTON)", "${(settings.playerVolume * 100).roundToInt()}%") {
+                    Slider(settings.playerVolume, { onChange(settings.copy(playerVolume = it)) }, valueRange = 0f..1f, colors = sliderColors)
                 }
                 Line("VOICE VOLUME", "${(settings.voiceVolume * 100).roundToInt()}%") {
                     Slider(settings.voiceVolume, { onChange(settings.copy(voiceVolume = it)) }, valueRange = 0.05f..1f, colors = sliderColors)
                 }
                 Line("MUSIC LEVEL WHILE THE VOICE SPEAKS", "${(settings.duckLevel * 100).roundToInt()}%") {
                     Slider(settings.duckLevel, { onChange(settings.copy(duckLevel = it)) }, valueRange = 0f..1f, colors = sliderColors)
+                }
+                Line("PAUSE THAT ENDS A SENTENCE", String.format(Locale.US, "%.1f s", settings.pauseMs / 1000f)) {
+                    Slider(
+                        settings.pauseMs / 1000f,
+                        { onChange(settings.copy(pauseMs = (it * 10).roundToInt() * 100)) },
+                        valueRange = 0.5f..3f, colors = sliderColors
+                    )
                 }
                 // Claude Haiku 5.5 list price: $0.10 per million tokens in, $0.50 per million out. Speech recognition and the voice are free.
                 val cost = usageInput * 0.10 / 1_000_000 + usageOutput * 0.50 / 1_000_000
@@ -1139,13 +1154,6 @@ private fun TranslatorSettingsScreen(
                             fontFamily = rememberTitleFont(), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Ink
                         )
                     }
-                }
-                Line("PAUSE THAT ENDS A SENTENCE", String.format(Locale.US, "%.1f s", settings.pauseMs / 1000f)) {
-                    Slider(
-                        settings.pauseMs / 1000f,
-                        { onChange(settings.copy(pauseMs = (it * 10).roundToInt() * 100)) },
-                        valueRange = 0.5f..3f, colors = sliderColors
-                    )
                 }
             }
         }

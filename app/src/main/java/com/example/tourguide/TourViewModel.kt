@@ -180,11 +180,14 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         val saved = TranslatorSettings(
             subtitles = p.getBoolean("tr_subtitles", false),
             musicVolume = p.getFloat("tr_music", 1f),
+            playerVolume = p.getFloat("tr_player", p.getFloat("tr_music", 1f)),
             voiceVolume = p.getFloat("tr_voice", 1f),
             duckLevel = p.getFloat("tr_duck", 0.25f),
             pauseMs = p.getInt("tr_pause", 1200),
-            sourcePortuguese = p.getBoolean("tr_pt", false)
+            sourcePortuguese = p.getBoolean("tr_pt", false),
+            sunMode = p.getBoolean("sun_mode", false)
         )
+        SunMode.on = saved.sunMode
         _state.update { it.copy(translator = saved, usageInput = p.getLong("tr_in", 0L), usageOutput = p.getLong("tr_out", 0L)) }
     }
 
@@ -200,8 +203,11 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             .putLong("tr_in", 0L).putLong("tr_out", 0L).apply()
     }
 
-    /** The volume a song's own fade (0..1) is multiplied by: the music volume setting, lowered while a translation is spoken. */
-    private fun gain() = _state.value.translator.musicVolume * duck
+    /** The volume a song's own fade (0..1) is multiplied by: the volume setting (tour songs or music player), lowered while a translation is spoken. */
+    private fun gain(): Float {
+        val s = _state.value.translator
+        return (if (shuffleActive) s.playerVolume else s.musicVolume) * duck
+    }
 
     /** Sets a song's volume from its fade level [v] (0..1), taking the music volume setting and the dip into account. */
     private fun setVol(p: MediaPlayer, v: Float) {
@@ -269,11 +275,14 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         getApplication<Application>().getSharedPreferences("tourguide", Context.MODE_PRIVATE).edit()
             .putBoolean("tr_subtitles", s.subtitles)
             .putFloat("tr_music", s.musicVolume)
+            .putFloat("tr_player", s.playerVolume)
             .putFloat("tr_voice", s.voiceVolume)
             .putFloat("tr_duck", s.duckLevel)
             .putInt("tr_pause", s.pauseMs)
             .putBoolean("tr_pt", s.sourcePortuguese)
+            .putBoolean("sun_mode", s.sunMode)
             .apply()
+        SunMode.on = s.sunMode
         _state.update { it.copy(translator = s) }
         applyGainNow()
         if (old.sourcePortuguese != s.sourcePortuguese || old.pauseMs != s.pauseMs) liveTranslator.restart()

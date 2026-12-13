@@ -33,8 +33,10 @@ import kotlin.coroutines.resume
 data class TranslatorSettings(
     /** Show the translation as text where the song card normally sits (the song card is hidden meanwhile). */
     val subtitles: Boolean = false,
-    /** Volume of the music, 0..1. */
+    /** Volume of the songs that play by location during the tour, 0..1. */
     val musicVolume: Float = 1f,
+    /** Volume of the music player (the music note button), 0..1. */
+    val playerVolume: Float = 1f,
     /** Volume of the spoken translation, 0..1 (1 = the loudest the voice engine can speak). */
     val voiceVolume: Float = 1f,
     /** How loud the music is while a translation is spoken, as a fraction of its normal volume. */
@@ -42,7 +44,9 @@ data class TranslatorSettings(
     /** How long a pause must last to count as the end of a sentence. */
     val pauseMs: Int = 1200,
     /** The guide speaks Portuguese instead of English. */
-    val sourcePortuguese: Boolean = false
+    val sourcePortuguese: Boolean = false,
+    /** High-contrast colours for direct sunlight (not about the translator, but kept with the other settings). */
+    val sunMode: Boolean = false
 )
 
 /**
