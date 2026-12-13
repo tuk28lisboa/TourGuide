@@ -1126,6 +1126,9 @@ private fun TranslatorSettingsScreen(
                 Line("MUSIC PLAYER VOLUME (NOTE BUTTON)", "${(settings.playerVolume * 100).roundToInt()}%") {
                     Slider(settings.playerVolume, { onChange(settings.copy(playerVolume = it)) }, valueRange = 0f..1f, colors = sliderColors)
                 }
+                Line("EVEN OUT THE MUSIC", if (settings.leveling <= 0f) "OFF" else "${(settings.leveling * 100).roundToInt()}%") {
+                    Slider(settings.leveling, { onChange(settings.copy(leveling = it)) }, valueRange = 0f..1f, colors = sliderColors)
+                }
                 Line("VOICE VOLUME", "${(settings.voiceVolume * 100).roundToInt()}%") {
                     Slider(settings.voiceVolume, { onChange(settings.copy(voiceVolume = it)) }, valueRange = 0.05f..1f, colors = sliderColors)
                 }

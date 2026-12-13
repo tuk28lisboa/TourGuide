@@ -159,6 +159,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
 
     // 1 = music at its normal volume; lower while a translation is spoken.
     private var duck = 1f
+    private val leveler = MusicLeveler()
     private var duckJob: Job? = null
     private var unduckJob: Job? = null
 
@@ -181,6 +182,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             subtitles = p.getBoolean("tr_subtitles", false),
             musicVolume = p.getFloat("tr_music", 1f),
             playerVolume = p.getFloat("tr_player", p.getFloat("tr_music", 1f)),
+            leveling = p.getFloat("music_level", 0.5f),
             voiceVolume = p.getFloat("tr_voice", 1f),
             duckLevel = p.getFloat("tr_duck", 0.25f),
             pauseMs = p.getInt("tr_pause", 1200),
@@ -212,7 +214,8 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     /** Sets a song's volume from its fade level [v] (0..1), taking the music volume setting and the dip into account. */
     private fun setVol(p: MediaPlayer, v: Float) {
         val g = (v * gain()).coerceIn(0f, 1f)
-        p.setVolume(g, g)
+        // With the music leveling on, the volume is applied after it (inside the effect); otherwise on the player.
+        if (leveler.setGain(p, g)) p.setVolume(1f, 1f) else p.setVolume(g, g)
     }
 
     /** A song that is playing steadily follows changes of the music volume or the dip at once. */
@@ -276,6 +279,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             .putBoolean("tr_subtitles", s.subtitles)
             .putFloat("tr_music", s.musicVolume)
             .putFloat("tr_player", s.playerVolume)
+            .putFloat("music_level", s.leveling)
             .putFloat("tr_voice", s.voiceVolume)
             .putFloat("tr_duck", s.duckLevel)
             .putInt("tr_pause", s.pauseMs)
@@ -284,6 +288,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             .apply()
         SunMode.on = s.sunMode
         _state.update { it.copy(translator = s) }
+        if (old.leveling != s.leveling) player?.let { leveler.attach(it, s.leveling) }
         applyGainNow()
         if (old.sourcePortuguese != s.sourcePortuguese || old.pauseMs != s.pauseMs) liveTranslator.restart()
     }
@@ -758,6 +763,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             if (!shuffleActive) return@launch
             stopPlayer()
             val mp = MediaPlayer()
+            leveler.attach(mp, _state.value.translator.leveling)
             try {
                 mp.setAudioAttributes(
                     AudioAttributes.Builder()
@@ -783,6 +789,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                 mp.prepareAsync()
             } catch (e: Exception) {
                 Log.w(TAG, "Could not play ${track.file}", e)
+                leveler.detach(mp)
                 mp.release()
                 player = null
                 shuffleFailures++
@@ -838,6 +845,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: Exception) {
             } finally {
                 try { p.stop() } catch (_: Exception) { }
+                leveler.detach(p)
                 try { p.release() } catch (_: Exception) { }
             }
         }
@@ -862,6 +870,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             val fadeIn = crossfade && old != null && isPlayingSafe(old)
             if (fadeIn && old != null) { player = null; fadeAway(old) } else stopPlayer()
             val mp = MediaPlayer()
+            leveler.attach(mp, _state.value.translator.leveling)
             try {
                 mp.setAudioAttributes(
                     AudioAttributes.Builder()
@@ -896,6 +905,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                 mp.prepareAsync()
             } catch (e: Exception) {
                 Log.w(TAG, "Could not play ${track.file}", e)
+                leveler.detach(mp)
                 mp.release()
                 player = null
                 _state.update { it.copy(nowPlaying = null) }
@@ -921,6 +931,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             p.stop()
         } catch (_: IllegalStateException) {
         }
+        leveler.detach(p)
         p.release()
     }
 

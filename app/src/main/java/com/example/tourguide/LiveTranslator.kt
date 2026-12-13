@@ -37,6 +37,8 @@ data class TranslatorSettings(
     val musicVolume: Float = 1f,
     /** Volume of the music player (the music note button), 0..1. */
     val playerVolume: Float = 1f,
+    /** How strongly the music is evened out (quiet parts up, loud parts down), 0 = off .. 1 = strong. */
+    val leveling: Float = 0.5f,
     /** Volume of the spoken translation, 0..1 (1 = the loudest the voice engine can speak). */
     val voiceVolume: Float = 1f,
     /** How loud the music is while a translation is spoken, as a fraction of its normal volume. */
