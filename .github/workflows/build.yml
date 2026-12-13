@@ -49,8 +49,8 @@ jobs:
       - name: Name the APKs
         run: |
           mkdir out
-          cp app/build/outputs/apk/release/app-release.apk out/TourGuide.apk
-          cp app/build/outputs/apk/debug/app-debug.apk out/TourGuide-fallback-full-size.apk
+          cp app/build/outputs/apk/release/app-release.apk "out/TourGuide-1.${GITHUB_RUN_NUMBER}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "out/TourGuide-1.${GITHUB_RUN_NUMBER}-fallback-full-size.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: TourGuide-apk
@@ -62,4 +62,4 @@ jobs:
           TAG="build-$(date -u +%Y%m%d-%H%M%S)"
           gh release create "$TAG" out/*.apk \
             --title "TourGuide 1.${GITHUB_RUN_NUMBER} ($(date -u +'%Y-%m-%d %H:%M') UTC)" \
-            --notes "TourGuide.apk is the normal (smaller) app. TourGuide-fallback-full-size.apk is the same app without size reduction, to use if the small one has problems. Built from commit ${GITHUB_SHA::7}."
+            --notes "TourGuide-1.${GITHUB_RUN_NUMBER}.apk is the normal (smaller) app. TourGuide-1.${GITHUB_RUN_NUMBER}-fallback-full-size.apk is the same app without size reduction, to use if the small one has problems. Built from commit ${GITHUB_SHA::7}."

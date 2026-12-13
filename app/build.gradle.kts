@@ -19,6 +19,8 @@ android {
         // The translator's key comes from the GitHub secret ANTHROPIC_API_KEY while building (never from the repository).
         val translatorKey = (System.getenv("ANTHROPIC_API_KEY") ?: "").trim().replace("\"", "")
         buildConfigField("String", "ANTHROPIC_API_KEY", "\"$translatorKey\"")
+        // Tablets and phones use ARM processors; leaving out the PC versions of the translation engine makes the app much smaller.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // One fixed signing key for every build, so each new APK installs as an update over the old one.
