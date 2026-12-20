@@ -171,7 +171,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         events = object : LiveTranslator.Events {
             override fun subtitle(text: String?) { _state.update { it.copy(subtitle = text) } }
             override fun speaking(on: Boolean) { onTranslationSpeaking(on) }
-            override fun problem(message: String?) { _state.update { it.copy(translatorMessage = message) } }
+            override fun problem(message: String?) { showTranslatorMessage(message) }
             override fun usage(inputTokens: Int, outputTokens: Int) { addTranslatorUsage(inputTokens, outputTokens) }
         }
     )
@@ -269,8 +269,21 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun reportTranslatorMessage(message: String) {
+    private var messageJob: Job? = null
+
+    /** Shows a short message for the owner at the bottom left; it disappears by itself after 10 seconds. */
+    private fun showTranslatorMessage(message: String?) {
         _state.update { it.copy(translatorMessage = message) }
+        messageJob?.cancel()
+        if (message == null) return
+        messageJob = viewModelScope.launch {
+            delay(10_000)
+            _state.update { if (it.translatorMessage == message) it.copy(translatorMessage = null) else it }
+        }
+    }
+
+    fun reportTranslatorMessage(message: String) {
+        showTranslatorMessage(message)
     }
 
     fun updateTranslatorSettings(s: TranslatorSettings) {
