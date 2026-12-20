@@ -32,6 +32,7 @@ class ContentTranslator(private val context: Context) {
             val o = JSONObject(f.readText())
             o.keys().asSequence().associateWith { o.getString(it) }
         } catch (e: Exception) {
+            Log.w(TAG, "Could not read ${f.name}: ${e.message}")
             emptyMap()
         }
     }
@@ -58,7 +59,7 @@ class ContentTranslator(private val context: Context) {
                 if (f.isFile && f.readText() == text) return false
                 val tmp = File(f.path + ".part")
                 tmp.writeText(text)
-                if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+                if (!tmp.renameTo(f)) { f.delete(); check(tmp.renameTo(f)) { "could not save curated file" } }
                 true
             } finally {
                 c.disconnect()
@@ -73,7 +74,7 @@ class ContentTranslator(private val context: Context) {
         try {
             val tmp = File(cacheFile(lang).path + ".part")
             tmp.writeText(JSONObject(map).toString())
-            tmp.renameTo(cacheFile(lang))
+            if (!tmp.renameTo(cacheFile(lang))) { cacheFile(lang).delete(); check(tmp.renameTo(cacheFile(lang))) { "rename failed" } }
         } catch (e: Exception) {
             Log.w(TAG, "Could not save translations: ${e.message}")
         }

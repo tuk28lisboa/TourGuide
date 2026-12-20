@@ -88,7 +88,7 @@ function recenter(o) { // the spot of a drawn area is the middle of its corners 
   o.lat = +(o.area.reduce((t, p) => t + p[0], 0) / o.area.length).toFixed(6);
   o.lng = +(o.area.reduce((t, p) => t + p[1], 0) / o.area.length).toFixed(6);
 }
-const radiusOf = (o) => (o.radius > 0 ? o.radius : 50); // older saved work has no radius on monuments
+const radiusOf = (o) => (o.radius > 0 ? o.radius : 50); // guards against an empty or zero radius field
 
 function trackTitle(t) {
   const m = meta.get(t.id);
@@ -116,16 +116,6 @@ async function loadMeta(t) {
   }
   try { meta.set(t.id, await readId3(t.blob)); }
   catch (e) { meta.set(t.id, { title: null, artist: null, year: null, cover: null }); }
-}
-
-// Work saved by an older version had a single mp3 per audio spot: turn it into a one-track list.
-function normalizeAudio(a) {
-  if (!Array.isArray(a.tracks)) {
-    a.tracks = a.blob ? [{ id: uid('t'), name: a.name || 'track.mp3', blob: a.blob }] : [];
-    delete a.blob;
-    delete a.name;
-  }
-  return a;
 }
 
 // -------------------------------------------------------------- persistence
@@ -163,7 +153,7 @@ async function loadLocal() {
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error);
     });
-    if (data) { state.glossary = data.glossary || ''; state.monuments = data.monuments || []; state.audio = (data.audio || []).map(normalizeAudio); state.videos = (data.videos || []).map(normalizeVideo); }
+    if (data) { state.glossary = data.glossary || ''; state.monuments = data.monuments || []; state.audio = (data.audio || []); state.videos = (data.videos || []).map(normalizeVideo); }
   } catch (e) { console.warn('No saved work found', e); }
   await Promise.all(state.audio.flatMap((a) => a.tracks.map(loadMeta)));
 }
@@ -643,20 +633,17 @@ async function importPack(file) {
     for (const m of data.monuments || []) {
       const photos = [];
       for (const item of m.photos || []) {
-        // Entries are {file, caption}; plain path strings (older packs) are accepted too.
-        const path = typeof item === 'string' ? item : item.file;
-        const caption = typeof item === 'string' ? '' : (item.caption || '');
-        const entry = zip.file(path);
+        // Entries are {file, caption}.
+        const caption = item.caption || '';
+        const entry = zip.file(item.file);
         if (entry) photos.push({ id: uid('p'), blob: await entry.async('blob'), caption });
       }
       monuments.push({ id: m.id, name: m.name || '', description: m.description || '', lat: m.latitude, lng: m.longitude, radius: m.radiusMeters > 0 ? m.radiusMeters : 50, area: importArea(m), photos });
     }
     const audio = [];
     for (const t of data.audioTriggers || []) {
-      // Packs from older versions have one "file" per spot instead of a "tracks" list.
-      const items = Array.isArray(t.tracks) ? t.tracks : [{ file: t.file, title: t.title }];
       const tracks = [];
-      for (const item of items) {
+      for (const item of t.tracks || []) {
         const entry = item.file ? zip.file(item.file) : null;
         if (!entry) continue;
         tracks.push({

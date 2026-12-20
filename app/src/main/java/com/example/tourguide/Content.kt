@@ -191,18 +191,10 @@ object ContentRepository {
                     val photoArr = o.optJSONArray("photos")
                     if (photoArr != null) {
                         for (j in 0 until photoArr.length()) {
-                            // Each entry is {"file": "...", "caption": "..."}; a bare path string
-                            // (older packs) is accepted too and simply has no caption.
-                            val item = photoArr.get(j)
-                            val path: String
-                            val caption: String
-                            if (item is JSONObject) {
-                                path = item.optString("file")
-                                caption = item.optString("caption").trim()
-                            } else {
-                                path = item.toString()
-                                caption = ""
-                            }
+                            // Each entry is {"file": "...", "caption": "..."}.
+                            val item = photoArr.getJSONObject(j)
+                            val path = item.optString("file")
+                            val caption = item.optString("caption").trim()
                             val f = File(dir, path)
                             if (path.isNotBlank() && f.isFile) photos.add(MonumentPhoto(f, caption))
                         }
@@ -235,10 +227,6 @@ object ContentRepository {
                             val f = File(dir, t.optString("file"))
                             if (f.isFile) tracks.add(AudioTrack(f, t.optString("title").ifBlank { f.nameWithoutExtension }))
                         }
-                    } else {
-                        // Older packs have a single "file" per audio spot.
-                        val f = File(dir, o.optString("file"))
-                        if (f.isFile) tracks.add(AudioTrack(f, o.optString("title").ifBlank { f.nameWithoutExtension }))
                     }
                     if (tracks.isEmpty()) continue
                     triggers.add(

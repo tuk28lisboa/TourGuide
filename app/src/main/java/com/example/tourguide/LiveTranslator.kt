@@ -138,7 +138,7 @@ class LiveTranslator(
         worker?.cancel()
         queue.close()
         destroyRecognizer()
-        try { tts?.stop(); tts?.shutdown() } catch (_: Exception) { }
+        try { tts?.stop(); tts?.shutdown() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
         tts = null
         ttsReady = false
         speaking = false
@@ -224,8 +224,8 @@ class LiveTranslator(
         val r = recognizer ?: return
         recognizer = null
         listening = false
-        try { r.cancel() } catch (_: Exception) { }
-        try { r.destroy() } catch (_: Exception) { }
+        try { r.cancel() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
+        try { r.destroy() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
     }
 
     private val listener = object : RecognitionListener {
@@ -276,7 +276,7 @@ class LiveTranslator(
         beepMuted = mute
         val direction = if (mute) AudioManager.ADJUST_MUTE else AudioManager.ADJUST_UNMUTE
         for (stream in intArrayOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM)) {
-            try { audio.adjustStreamVolume(stream, direction, 0) } catch (_: Exception) { }
+            try { audio.adjustStreamVolume(stream, direction, 0) } catch (_: Exception) { /* already stopped or released: nothing to do */ }
         }
     }
 
@@ -437,7 +437,7 @@ class LiveTranslator(
                         override fun onError(utteranceId: String?) { failed = true; if (cont.isActive) cont.resume(Unit) }
                         override fun onError(utteranceId: String?, errorCode: Int) { failed = true; if (cont.isActive) cont.resume(Unit) }
                     })
-                    cont.invokeOnCancellation { try { t.stop() } catch (_: Exception) { } }
+                    cont.invokeOnCancellation { try { t.stop() } catch (_: Exception) { /* already stopped or released: nothing to do */ } }
                     val params = Bundle().apply {
                         putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings().voiceVolume.coerceIn(0.05f, 1f))
                     }
@@ -446,7 +446,7 @@ class LiveTranslator(
             }
             if (done == null) {
                 failed = true
-                try { t.stop() } catch (_: Exception) { }
+                try { t.stop() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
             }
             if (failed) events.problem("Voice failed")
         } finally {

@@ -44,18 +44,15 @@ object ContentSync {
             for (i in 0 until arr.length()) {
                 val photos = arr.getJSONObject(i).optJSONArray("photos") ?: continue
                 for (j in 0 until photos.length()) {
-                    val p = photos.get(j)
-                    out += if (p is JSONObject) p.optString("file") else p.toString()
+                    out += photos.getJSONObject(j).optString("file")
                 }
             }
         }
         root.optJSONArray("audioTriggers")?.let { arr ->
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                val tracks = o.optJSONArray("tracks")
-                if (tracks != null) {
-                    for (j in 0 until tracks.length()) out += tracks.getJSONObject(j).optString("file")
-                } else out += o.optString("file")
+                val tracks = o.optJSONArray("tracks") ?: continue
+                for (j in 0 until tracks.length()) out += tracks.getJSONObject(j).optString("file")
             }
         }
         root.optJSONArray("videoAds")?.let { arr ->
@@ -110,6 +107,7 @@ object ContentSync {
         return try {
             if (c.responseCode != 200) null else c.inputStream.bufferedReader().use { it.readText() }
         } catch (e: Exception) {
+            Log.w(TAG, "Could not fetch content list: ${e.message}")
             null
         } finally {
             c.disconnect()

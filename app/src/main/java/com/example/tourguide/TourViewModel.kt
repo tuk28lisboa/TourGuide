@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 data class NowPlaying(val title: String, val artist: String, val year: String, val cover: Bitmap?)
 
@@ -222,7 +221,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     private fun applyGainNow() {
         val p = player ?: return
         if (!isPlayingSafe(p)) return
-        try { setVol(p, 1f) } catch (_: Exception) { }
+        try { setVol(p, 1f) } catch (_: Exception) { /* already stopped or released: nothing to do */ }
     }
 
     private fun duckTo(target: Float) {
@@ -272,7 +271,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     private var messageJob: Job? = null
 
     /** Shows a short message for the owner at the bottom left; it disappears by itself after 10 seconds. */
-    private fun showTranslatorMessage(message: String?) {
+    fun showTranslatorMessage(message: String?) {
         _state.update { it.copy(translatorMessage = message) }
         messageJob?.cancel()
         if (message == null) return
@@ -280,10 +279,6 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             delay(10_000)
             _state.update { if (it.translatorMessage == message) it.copy(translatorMessage = null) else it }
         }
-    }
-
-    fun reportTranslatorMessage(message: String) {
-        showTranslatorMessage(message)
     }
 
     fun updateTranslatorSettings(s: TranslatorSettings) {
@@ -324,6 +319,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private var prefetchJob: Job? = null
+    private var lastPrefetchAt = 0L
 
     /**
      * Downloads the carefully made translations of EVERY language (small files), so that after an update the
@@ -331,6 +327,10 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun prefetchCuratedTranslations() {
         if (prefetchJob?.isActive == true) return
+        // The tablet often shares a phone's hotspot, so don't re-download ten files more than once an hour.
+        val now = SystemClock.elapsedRealtime()
+        if (lastPrefetchAt != 0L && now - lastPrefetchAt < 3_600_000L) return
+        lastPrefetchAt = now
         prefetchJob = viewModelScope.launch {
             val current = _state.value.language
             var currentChanged = false
@@ -670,7 +670,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                 delay(FADE_STEP_MS)
             }
         }
-        try { p.pause() } catch (_: Exception) { }
+        try { p.pause() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
     }
 
     /** After an ad: the held song continues from where it was, fading back in. */
@@ -714,6 +714,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         if (!shuffleActive) {
             // A song from the tablet's location: jump to the next track of the spot; after the last, back to the first.
             val t = content.audioTriggers.firstOrNull { it.id == playingId } ?: return
+            _state.update { it.copy(paused = false) } // skipping is a deliberate "play this one"
             playTrack(t, (playingIndex + 1) % t.tracks.size)
             return
         }
@@ -837,7 +838,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         playJob = null
         player = null
         playingId = null
-        _state.update { it.copy(nowPlaying = null, paused = false) }
+        _state.update { it.copy(nowPlaying = null) } // "paused" is kept on purpose
         if (p != null) fadeAway(p)
     }
 
@@ -857,9 +858,9 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (_: Exception) {
             } finally {
-                try { p.stop() } catch (_: Exception) { }
+                try { p.stop() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
                 leveler.detach(p)
-                try { p.release() } catch (_: Exception) { }
+                try { p.release() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
             }
         }
     }
@@ -875,7 +876,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
         playJob?.cancel()
         playingId = trigger.id
         playingIndex = index
-        _state.update { it.copy(paused = false) }
+        // A song the guide paused stays paused when another area's song takes over; it starts when they press resume.
         playJob = viewModelScope.launch {
             val meta = withContext(Dispatchers.IO) { readMeta(track) }
             // Entering a new area while a song is still playing: the old one fades out as the new one fades in.
@@ -989,6 +990,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         liveTranslator.stop()
+        leveler.detachAll()
         playJob?.cancel()
         stopPlayer()
         stopLocation()

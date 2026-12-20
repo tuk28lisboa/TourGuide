@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
 
     // The microphone is only asked for when the translator is switched on for the first time.
     private val micRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) vm.setTranslator(true) else vm.reportTranslatorMessage("The translator needs permission to use the microphone")
+        if (ok) vm.setTranslator(true) else vm.showTranslatorMessage("The translator needs permission to use the microphone")
     }
 
     private fun toggleTranslator() {

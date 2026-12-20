@@ -55,11 +55,11 @@ class MusicLeveler {
     /** Removes the effect from [player]; call before releasing it. */
     fun detach(player: MediaPlayer) {
         gains.remove(player)
-        effects.remove(player)?.let { try { it.release() } catch (_: Exception) { } }
+        effects.remove(player)?.let { try { it.release() } catch (_: Exception) { /* already stopped or released: nothing to do */ } }
     }
 
-    private fun detachAll() {
-        for (dp in effects.values) try { dp.release() } catch (_: Exception) { }
+    fun detachAll() {
+        for (dp in effects.values) try { dp.release() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
         effects.clear()
         gains.clear()
     }

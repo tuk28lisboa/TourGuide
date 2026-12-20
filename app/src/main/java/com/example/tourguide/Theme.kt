@@ -35,7 +35,6 @@ val TramYellow = Color(0xFFF0B323) // the tram: ticket headers, buttons, rails
 val TramRed: Color get() = if (SunMode.on) Color(0xFF9A1F0A) else Color(0xFFB8321B) // accents and links
 val Brass = Color(0xFFA9772C)      // screws, frames
 val BrassDark = Color(0xFF5E4116)  // screw rims and slots
-val Wood = Color(0xFF4E3219)       // plain wood panel (music player)
 val OnWood = Color(0xFFF6EBCB)     // cream text on dark panels
 val Sign: Color get() = if (SunMode.on) Color.Black else Color(0xFF14110D)        // destination-sign black
 val Amber: Color get() = if (SunMode.on) Color(0xFFFFD34D) else Color(0xFFF6C453) // amber lettering on the sign
