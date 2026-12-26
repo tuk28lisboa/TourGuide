@@ -359,7 +359,6 @@ class LiveTranslator(
         val body = JSONObject()
             .put("model", MODEL)
             .put("max_tokens", 400)
-            .put("temperature", 0)
             .put("system", system)
             .put("tools", JSONArray().put(tool))
             .put("tool_choice", JSONObject().put("type", "tool").put("name", "say"))
@@ -384,7 +383,7 @@ class LiveTranslator(
                         code == 401 || code == 403 -> "The translator's key was refused"
                         message.contains("credit", ignoreCase = true) -> "The translator's Anthropic credit has run out"
                         code == 429 || code == 529 -> "The translation service is busy; trying again with the next sentence"
-                        else -> "The translation failed (error $code)"
+                        else -> "The translation failed (error $code)" + if (message.isNotBlank()) ": ${message.take(120)}" else ""
                     }
                 )
             }
