@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.audiofx.LoudnessEnhancer
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -41,6 +42,8 @@ data class TranslatorSettings(
     val leveling: Float = 0.5f,
     /** Volume of the spoken translation, 0..1 (1 = the loudest the voice engine can speak). */
     val voiceVolume: Float = 1f,
+    /** Extra loudness for the spoken translation in decibels (0 = none); the tablet's own speaker is quiet. */
+    val voiceBoostDb: Float = 8f,
     /** How loud the music is while a translation is spoken, as a fraction of its normal volume. */
     val duckLevel: Float = 0.25f,
     /** How long a pause must last to count as the end of a sentence. */
@@ -138,6 +141,8 @@ class LiveTranslator(
         worker?.cancel()
         queue.close()
         destroyRecognizer()
+        try { booster?.release() } catch (_: Exception) { /* already released: nothing to do */ }
+        booster = null
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) { /* already stopped or released: nothing to do */ }
         tts = null
         ttsReady = false
@@ -439,7 +444,9 @@ class LiveTranslator(
                     cont.invokeOnCancellation { try { t.stop() } catch (_: Exception) { /* already stopped or released: nothing to do */ } }
                     val params = Bundle().apply {
                         putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, settings().voiceVolume.coerceIn(0.05f, 1f))
+                        putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, voiceSession)
                     }
+                    applyBoost()
                     t.speak(text, TextToSpeech.QUEUE_FLUSH, params, UUID.randomUUID().toString())
                 }
             }
@@ -452,6 +459,23 @@ class LiveTranslator(
             speaking = false
             events.speaking(false)
             applyListening()
+        }
+    }
+
+    // The voice is played in its own audio session so a loudness enhancer can add gain to it.
+    private val voiceSession: Int by lazy {
+        (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).generateAudioSessionId()
+    }
+    private var booster: LoudnessEnhancer? = null
+
+    private fun applyBoost() {
+        val gainMb = (settings().voiceBoostDb.coerceIn(0f, 20f) * 100).toInt()
+        try {
+            val b = booster ?: LoudnessEnhancer(voiceSession).also { booster = it }
+            b.setTargetGain(gainMb)
+            b.enabled = gainMb > 0
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not boost the voice: ${e.message}")
         }
     }
 

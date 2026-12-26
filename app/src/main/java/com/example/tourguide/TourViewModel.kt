@@ -183,6 +183,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             playerVolume = p.getFloat("tr_player", p.getFloat("tr_music", 1f)),
             leveling = p.getFloat("music_level", 0.5f),
             voiceVolume = p.getFloat("tr_voice", 1f),
+            voiceBoostDb = p.getFloat("tr_boost", 8f),
             duckLevel = p.getFloat("tr_duck", 0.25f),
             pauseMs = p.getInt("tr_pause", 1200),
             sourcePortuguese = p.getBoolean("tr_pt", false),
@@ -289,6 +290,7 @@ class TourViewModel(app: Application) : AndroidViewModel(app) {
             .putFloat("tr_player", s.playerVolume)
             .putFloat("music_level", s.leveling)
             .putFloat("tr_voice", s.voiceVolume)
+            .putFloat("tr_boost", s.voiceBoostDb)
             .putFloat("tr_duck", s.duckLevel)
             .putInt("tr_pause", s.pauseMs)
             .putBoolean("tr_pt", s.sourcePortuguese)

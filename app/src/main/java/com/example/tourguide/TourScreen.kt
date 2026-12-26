@@ -1125,6 +1125,9 @@ private fun TranslatorSettingsScreen(
                 Line("VOICE VOLUME", "${(settings.voiceVolume * 100).roundToInt()}%") {
                     Slider(settings.voiceVolume, { onChange(settings.copy(voiceVolume = it)) }, valueRange = 0.05f..1f, colors = sliderColors)
                 }
+                Line("VOICE BOOST", if (settings.voiceBoostDb <= 0f) "OFF" else "+${settings.voiceBoostDb.roundToInt()} dB") {
+                    Slider(settings.voiceBoostDb, { onChange(settings.copy(voiceBoostDb = it)) }, valueRange = 0f..20f, colors = sliderColors)
+                }
                 Line("MUSIC LEVEL WHILE THE VOICE SPEAKS", "${(settings.duckLevel * 100).roundToInt()}%") {
                     Slider(settings.duckLevel, { onChange(settings.copy(duckLevel = it)) }, valueRange = 0f..1f, colors = sliderColors)
                 }
